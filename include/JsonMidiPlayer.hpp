@@ -554,6 +554,10 @@ class Clocking {
 	
     uint32_t _length_ticks = 0;
     double _length_time_ms = 0.0;
+	uint32_t _prerollTicks = 0;
+	double _prerollTime_ms = 0.0;
+	uint32_t _loopedTicks = 0;
+	double _loopedTime_ms = 0.0;
 	std::list<Tempo> _tempos;
     std::vector<MidiDevice*> _clocked_devices;
     std::vector<MidiDevice*> _transport_devices;
@@ -622,6 +626,36 @@ public:
 
 	double getLengthTime_ms() const {
 		return _length_time_ms;
+	}
+
+
+	void setPrerollTicks(uint32_t prerollTicks) {
+		_prerollTicks = prerollTicks;
+	}
+
+
+	uint32_t getPrerollTicks() const {
+		return _prerollTicks;
+	}
+
+
+	double getPrerollTime_ms() const {
+		return _prerollTime_ms;
+	}
+
+
+	void setLoopedTicks(uint32_t loopedTicks) {
+		_loopedTicks = loopedTicks;
+	}
+
+
+	uint32_t getLoopedTicks() const {
+		return _loopedTicks;
+	}
+
+
+	double getLoopedTime_ms() const {
+		return _loopedTime_ms;
 	}
 
 
@@ -894,6 +928,7 @@ class Player {
     std::vector<MidiDevice> existing_midi_devices;
     std::list<MidiPin> prerollPins;
     std::list<MidiPin> loopedPins;
+
 
     #ifdef DEBUGGING
     std::chrono::high_resolution_clock::time_point debugging_start;
@@ -1468,7 +1503,8 @@ public:
 
 			prerollPins.sort();	// Makes sure pins are sorted first
 
-			const auto max_position = prerollPins.back().getPositionTicks();
+			const uint32_t max_position = prerollPins.back().getPositionTicks();
+			clocking.setPrerollTicks(max_position);
 
 			for (auto& pin : prerollPins) {
 				pin.setPositionTicks(max_position - pin.getPositionTicks());

@@ -255,6 +255,13 @@ class MidiDevice {
 			}
 			return nullptr; // Not found
 		}
+
+		
+		void clearLastPins() {
+			channelpitch_last_pins_note_on.clear();
+			statusbyte_last_pins.clear();
+			statusdatabyte_last_pins.clear();
+		}
     };
 
 
@@ -1614,6 +1621,11 @@ public:
 				<< duration_time_sec / 60 << " minutes and " << duration_time_sec % 60 << " seconds..." << std::endl;
 			}
 		}
+	}
+
+	
+	void playPreroll() {
+		
 	}
 
 

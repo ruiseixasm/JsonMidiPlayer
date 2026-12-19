@@ -1795,11 +1795,17 @@ public:
 
 		for (int loop_i = 0; loop_i < loops; ++loop_i) {
 
-			double position_time_ms = fullLengthTime_ms * loop_i;
-			playMidiPins(prerollPins, prerollLengthTicks, prerollLengthTime_ms, chrono_start, position_time_ms);
+			if (prerollLengthTicks > 0) {
+				double position_time_ms = fullLengthTime_ms * loop_i;
+				playMidiPins(prerollPins, prerollLengthTicks, prerollLengthTime_ms, chrono_start, position_time_ms);
 
-			position_time_ms += prerollLengthTime_ms;
-			playMidiPins(clockedPins, clockedLengthTicks, clockedLengthTime_ms, chrono_start, position_time_ms);
+				position_time_ms += prerollLengthTime_ms;
+				playMidiPins(clockedPins, clockedLengthTicks, clockedLengthTime_ms, chrono_start, position_time_ms);
+
+			} else {
+				double position_time_ms = clockedLengthTime_ms * loop_i;
+				playMidiPins(clockedPins, clockedLengthTicks, clockedLengthTime_ms, chrono_start, position_time_ms);
+			}
 		}
 	}
 

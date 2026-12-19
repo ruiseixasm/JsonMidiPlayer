@@ -1707,78 +1707,85 @@ public:
 
 private:
 
-	void loopMidiPins(std::list<MidiPin>& midiPins, uint32_t lengthTicks, double lengthTime_ms, int loops = 1) {
+	void playMidiPins(std::list<MidiPin>& midiPins, uint32_t lengthTicks, double lengthTime_ms,
+		const std::chrono::steady_clock::time_point &reference_start, const double playing_time_ms) {
 
-		const auto playing_start = std::chrono::high_resolution_clock::now();
+		uint32_t position_ticks = 0;
 
-		for (int loop_i = 0; loop_i < loops; ++loop_i) {
+		// Loop through the list and remove elements
+		for (auto pin_it = midiPins.begin(); pin_it != midiPins.end(); ++pin_it) {
 
-			const double loopTime_ms = lengthTime_ms * loop_i;
-			uint32_t position_ticks = 0;
+			// Auxiliary variables
+			uint32_t pin_ticks = pin_it->getPositionTicks();
 
-			// Loop through the list and remove elements
-			for (auto pin_it = midiPins.begin(); pin_it != midiPins.end(); ++pin_it) {
+			// Pin position time
+			long long next_pin_time_us = std::round((playing_time_ms + pin_it->getTime_ms() + play_reporting.total_drag) * 1000);
+			if (pin_ticks > position_ticks || pin_it->isAnMtcPin()) {	// MTC messages always at 0
 
-				// Auxiliary variables
-				uint32_t pin_ticks = pin_it->getPositionTicks();
+				auto playing_now = std::chrono::high_resolution_clock::now();
+				auto elapsed_time = std::chrono::duration_cast<std::chrono::microseconds>(playing_now - reference_start);
+				long long elapsed_time_us = elapsed_time.count();
+				long long sleep_time_us = next_pin_time_us > elapsed_time_us ? next_pin_time_us - elapsed_time_us : 0;
 
-				// Pin position time
-				long long next_pin_time_us = std::round((loopTime_ms + pin_it->getTime_ms() + play_reporting.total_drag) * 1000);
-				if (pin_ticks > position_ticks || pin_it->isAnMtcPin()) {	// MTC messages always at 0
-
-					auto playing_now = std::chrono::high_resolution_clock::now();
-					auto elapsed_time = std::chrono::duration_cast<std::chrono::microseconds>(playing_now - playing_start);
-					long long elapsed_time_us = elapsed_time.count();
-					long long sleep_time_us = next_pin_time_us > elapsed_time_us ? next_pin_time_us - elapsed_time_us : 0;
-
-					if (sleep_time_us > 0) highResolutionSleep(sleep_time_us);  // Sleep for x microseconds
-
-					#ifdef DEBUGGING
-					if (next_pin_time_us - elapsed_time_us < 0) {
-						std::cout << "\n\t\tNEGATIVE SLEEP TIME OF: " << next_pin_time_us - elapsed_time_us;
-						std::cout << "\t\tIS MTC: " << pin_it->isAnMtcPin() << std::endl;
-					}
-					#endif
-
-					if (!pin_it->isAnMtcPin()) {	// Because a MTC pin is always at 0 tick
-						position_ticks = pin_ticks;
-					}
-				}
-
-				auto pluck_time = std::chrono::high_resolution_clock::now() - playing_start;
-				pin_it->pluckTooth();  // as soon as possible! <----- Midi Send
-
-				auto pluck_time_us = static_cast<double>(
-					std::chrono::duration_cast<std::chrono::microseconds>(pluck_time).count()
-				);
-				double delay_time_ms = (pluck_time_us - next_pin_time_us) / 1000;
-				pin_it->addDelayTime(delay_time_ms);
+				if (sleep_time_us > 0) highResolutionSleep(sleep_time_us);  // Sleep for x microseconds
 
 				#ifdef DEBUGGING
-				if (delay_time_ms < 0) {
-					std::cout << "\t\tNEGATIVE DELAY OF: " << delay_time_ms;
+				if (next_pin_time_us - elapsed_time_us < 0) {
+					std::cout << "\n\t\tNEGATIVE SLEEP TIME OF: " << next_pin_time_us - elapsed_time_us;
 					std::cout << "\t\tIS MTC: " << pin_it->isAnMtcPin() << std::endl;
 				}
 				#endif
 
-				// Process drag if existent
-				if (delay_time_ms > DRAG_DURATION_MS) {
-					play_reporting.total_drag += delay_time_ms - DRAG_DURATION_MS;  // Drag isn't Delay
+				if (!pin_it->isAnMtcPin()) {	// Because a MTC pin is always at 0 tick
+					position_ticks = pin_ticks;
 				}
 			}
 
-			if (lengthTicks > position_ticks) {
+			auto pluck_time = std::chrono::high_resolution_clock::now() - reference_start;
+			pin_it->pluckTooth();  // as soon as possible! <----- Midi Send
 
-				// Finish position time
-				long long finish_time_us = std::round((loopTime_ms + lengthTime_ms + play_reporting.total_drag) * 1000);
-				
-				auto playing_now = std::chrono::high_resolution_clock::now();
-				auto elapsed_time = std::chrono::duration_cast<std::chrono::microseconds>(playing_now - playing_start);
-				long long elapsed_time_us = elapsed_time.count();
-				long long sleep_time_us = finish_time_us > elapsed_time_us ? finish_time_us - elapsed_time_us : 0;
+			auto pluck_time_us = static_cast<double>(
+				std::chrono::duration_cast<std::chrono::microseconds>(pluck_time).count()
+			);
+			double delay_time_ms = (pluck_time_us - next_pin_time_us) / 1000;
+			pin_it->addDelayTime(delay_time_ms);
 
-				if (sleep_time_us > 0) highResolutionSleep(sleep_time_us);  // Sleep for x microseconds
+			#ifdef DEBUGGING
+			if (delay_time_ms < 0) {
+				std::cout << "\t\tNEGATIVE DELAY OF: " << delay_time_ms;
+				std::cout << "\t\tIS MTC: " << pin_it->isAnMtcPin() << std::endl;
 			}
+			#endif
+
+			// Process drag if existent
+			if (delay_time_ms > DRAG_DURATION_MS) {
+				play_reporting.total_drag += delay_time_ms - DRAG_DURATION_MS;  // Drag isn't Delay
+			}
+		}
+
+		if (lengthTicks > position_ticks) {
+
+			// Finish position time
+			long long finish_time_us = std::round((playing_time_ms + lengthTime_ms + play_reporting.total_drag) * 1000);
+			
+			auto playing_now = std::chrono::high_resolution_clock::now();
+			auto elapsed_time = std::chrono::duration_cast<std::chrono::microseconds>(playing_now - reference_start);
+			long long elapsed_time_us = elapsed_time.count();
+			long long sleep_time_us = finish_time_us > elapsed_time_us ? finish_time_us - elapsed_time_us : 0;
+
+			if (sleep_time_us > 0) highResolutionSleep(sleep_time_us);  // Sleep for x microseconds
+		}
+	}
+
+
+	void loopMidiPins(std::list<MidiPin>& midiPins, uint32_t lengthTicks, double lengthTime_ms, int loops = 1) {
+
+		const std::chrono::steady_clock::time_point reference_start = std::chrono::high_resolution_clock::now();
+
+		for (int loop_i = 0; loop_i < loops; ++loop_i) {
+
+			const double play_time_ms = lengthTime_ms * loop_i;
+			playMidiPins(midiPins, lengthTicks, lengthTime_ms, reference_start, play_time_ms);
 		}
 	}
 

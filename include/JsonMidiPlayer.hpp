@@ -1164,19 +1164,22 @@ public:
 								
 								unsigned char priority = messagePriority(message_action, data_byte_1);
 
-								// auto& single_midi_device
+								auto* midiPins = &loopedPins;
+								if (position_beats_num < 0) {
+									midiPins = &prerollPins;
+								}
 
 								// `emplace_back` is faster than `push_back` because avoids an extra copy
-								loopedPins.emplace_back(position_beats_num, position_beats_den, last_called_midi_device, json_midi_message, priority);
+								midiPins->emplace_back(position_beats_num, position_beats_den, last_called_midi_device, json_midi_message, priority);
 
 								switch(message_action) {
 									case action_note_on:
-										last_note_on = &(loopedPins.back());
+										last_note_on = &(midiPins->back());
 									break;
 									case action_note_off:
 										if (last_note_on != nullptr) {
 											// Note Off always comes next to Note On in the playlist (in sequence)
-											last_note_on->setNoteOffPin( &(loopedPins.back()) );
+											last_note_on->setNoteOffPin( &(midiPins->back()) );
 										}
 									break;
 									default: break;

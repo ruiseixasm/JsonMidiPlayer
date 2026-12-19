@@ -1685,13 +1685,9 @@ public:
 		}
 	}
 
-	
-	void playPreroll() {
-		
-	}
+private:
 
-
-	void loopPlaylist(int loops) {
+	void loopMidiPins(std::list<MidiPin>& midiPins, int loops = 1, bool respect_length = false) {
 
 		const uint32_t lengthTicks = clocking.getLengthTicks();
 		const double lengthTime_ms = clocking.getLengthTime_ms();
@@ -1703,7 +1699,7 @@ public:
 			uint32_t position_ticks = 0;
 
 			// Loop through the list and remove elements
-			for (auto pin_it = loopedPins.begin(); pin_it != loopedPins.end(); ++pin_it) {
+			for (auto pin_it = midiPins.begin(); pin_it != midiPins.end(); ++pin_it) {
 
 				// Auxiliary variables
 				uint32_t pin_ticks = pin_it->getPositionTicks();
@@ -1753,7 +1749,7 @@ public:
 				}
 			}
 
-			if (lengthTicks > position_ticks) {
+			if (respect_length && lengthTicks > position_ticks) {
 
 				// Finish position time
 				long long finish_time_us = std::round((loopTime_ms + lengthTime_ms + play_reporting.total_drag) * 1000);
@@ -1766,7 +1762,22 @@ public:
 				if (sleep_time_us > 0) highResolutionSleep(sleep_time_us);  // Sleep for x microseconds
 			}
 		}
-		
+	}
+
+
+public:
+	
+	void playPreroll() {
+		if (!prerollPins.empty()) {
+			loopMidiPins(prerollPins);
+		}
+	}
+
+
+	void loopPlaylist(int loops) {
+
+		loopMidiPins(loopedPins, loops, true);
+
 		#ifdef DEBUGGING
 		debugging_now = std::chrono::high_resolution_clock::now();
 		auto completion_time = std::chrono::duration_cast<std::chrono::microseconds>(debugging_now - debugging_last);

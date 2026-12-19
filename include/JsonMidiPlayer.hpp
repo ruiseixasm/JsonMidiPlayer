@@ -669,7 +669,7 @@ public:
 	}
 
 
-	size_t addClockAndTransportMessagesToPlay(std::list<MidiPin> *midiPins, bool rec_transport = false) const {
+	size_t addClockAndTransportMessagesToPlay(std::list<MidiPin> *loopedPins, bool rec_transport = false) const {
 		size_t added_messages = 0;
 		// _length_ticks is a multiple of TICKS_PER_CLOCK, beats multiples
 		const size_t total_clock_pins = _length_ticks / TICKS_PER_CLOCK;
@@ -683,20 +683,20 @@ public:
 			// Clocked Devices
 			for (const auto& device : _clocked_devices) {
 				// New Start clock message with High Priority 3.2 (Let's messages like Program Change go first)
-				midiPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * 0), device,
+				loopedPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * 0), device,
 					std::vector<uint8_t>{ system_clock_start }, clock_start_priority);
 
 				for (size_t pin_i = 1; pin_i < total_clock_pins; pin_i++) {
 					// New clock message with High Priority 3.3 (Let's messages like Program Change go first)
-					midiPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * pin_i), device,
+					loopedPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * pin_i), device,
 						std::vector<uint8_t>{ system_timing_clock }, clock_timing_priority);
 					added_messages++;
 				}
 				// New Stop clock message with Lowest priority 11.2
-				midiPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * total_clock_pins), device,
+				loopedPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * total_clock_pins), device,
 					std::vector<uint8_t>{ system_clock_stop }, clock_stop_priority);
 				// New Stop clock message with Lowest priority 11.3
-				midiPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * total_clock_pins), device,
+				loopedPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * total_clock_pins), device,
 					std::vector<uint8_t>{ system_song_pointer, 0, 0 }, song_pointer_priority);
 				added_messages += 3;	// for Start, Stop and Pointer messages
 			}
@@ -713,19 +713,19 @@ public:
 			for (const auto& device : _transport_devices) {
 				if (rec_transport) {
 					// MMC - Rec - New Start MMC message with High Priority 3.0 (Let's messages like Program Change go first)
-					midiPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * 0), device, cc_rec_button_down, clock_start_priority - 1);
-					midiPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * 0), device, cc_rec_button_up, clock_start_priority - 1);
+					loopedPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * 0), device, cc_rec_button_down, clock_start_priority - 1);
+					loopedPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * 0), device, cc_rec_button_up, clock_start_priority - 1);
 				} else {
 					// MMC - Play - New Start MMC message with High Priority 3.0 (Let's messages like Program Change go first)
-					midiPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * 0), device, cc_play_button_down, clock_start_priority - 1);
-					midiPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * 0), device, cc_play_button_up, clock_start_priority - 1);
+					loopedPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * 0), device, cc_play_button_down, clock_start_priority - 1);
+					loopedPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * 0), device, cc_play_button_up, clock_start_priority - 1);
 				}
 				// MMC - Stop - New Stop MMC message with Lowest priority 11.4
-				midiPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * total_clock_pins), device, cc_stop_button_down);
-				midiPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * total_clock_pins), device, cc_stop_button_up);
+				loopedPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * total_clock_pins), device, cc_stop_button_down);
+				loopedPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * total_clock_pins), device, cc_stop_button_up);
 				// MMC - Rewind - New Reposition MMC message with Lowest priority 11.5
-				midiPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * total_clock_pins), device, cc_rewind_button_down);
-				midiPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * total_clock_pins), device, cc_rewind_button_up);
+				loopedPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * total_clock_pins), device, cc_rewind_button_down);
+				loopedPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * total_clock_pins), device, cc_rewind_button_up);
 				added_messages += 3 * 2;
 			}
 			
@@ -733,20 +733,20 @@ public:
 			for (const auto& device : _mmc_devices) {
 				if (rec_transport) {
 					// MMC - Rec - New Start MMC message with High Priority 3.0 (Let's messages like Program Change go first)
-					midiPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * 0), device,
+					loopedPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * 0), device,
 						std::vector<uint8_t>{ system_sysex_start, 0x7F, 0x7F, 0x06, 0x06, system_sysex_end },
 						clock_start_priority - 1);
 				} else {
 					// MMC - Play - New Start MMC message with High Priority 3.0 (Let's messages like Program Change go first)
-					midiPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * 0), device,
+					loopedPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * 0), device,
 						std::vector<uint8_t>{ system_sysex_start, 0x7F, 0x7F, 0x06, 0x02, system_sysex_end },
 						clock_start_priority - 1);
 				}
 				// MMC - Stop - New Stop MMC message with Lowest priority 11.4
-				midiPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * total_clock_pins), device,
+				loopedPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * total_clock_pins), device,
 					std::vector<uint8_t>{ system_sysex_start, 0x7F, 0x7F, 0x06, 0x01, system_sysex_end });
 				// MMC - Rewind - New Reposition MMC message with Lowest priority 11.5
-				midiPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * total_clock_pins), device,
+				loopedPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * total_clock_pins), device,
 					std::vector<uint8_t>{ system_sysex_start, 0x7F, 0x7F, 0x06, 0x05, system_sysex_end });
 				added_messages += 3;
 			}
@@ -756,10 +756,10 @@ public:
 
 
 
-	int applyTime_ms(std::list<MidiPin> *midiPins) {
+	int applyTime_ms(std::list<MidiPin> *loopedPins) {
     	if (_tempos.empty()) {
 			// In this scenario all the pins ned to be removed or they will be triggered at the same time at 0 ms !
-    		midiPins->clear();
+    		loopedPins->clear();
 			std::cerr << "[ERROR] No Tempos given (BPM)" << std::endl;
 			return 33;
 		}
@@ -795,14 +795,14 @@ public:
 			}
 		}
 
-		midiPins->sort();	// Makes sure the pins are sorted first
+		loopedPins->sort();	// Makes sure the pins are sorted first
 
 		// To be compatible with the `pickLeftTempo_it` method
 		std::list<Tempo>::const_iterator left_tempo_it = _tempos.begin();
 		// Adds the cumulative Time
 		uint32_t previous_pin_position_ticks = 0;
 		double pin_time_ms = 0.0;	// The tick 0 one is by definition at 0.0
-		for (auto pin_it = midiPins->begin(); pin_it != midiPins->end(); ++pin_it) {
+		for (auto pin_it = loopedPins->begin(); pin_it != loopedPins->end(); ++pin_it) {
 
 			// Pins above the length of the clocking are removed
 			uint32_t pin_ticks = pin_it->getPositionTicks();
@@ -878,7 +878,8 @@ class Player {
 
 	Clocking clocking;
     std::vector<MidiDevice> existing_midi_devices;
-    std::list<MidiPin> midiPins;
+    std::list<MidiPin> prerollPins;
+    std::list<MidiPin> loopedPins;
 
     #ifdef DEBUGGING
     std::chrono::high_resolution_clock::time_point debugging_start;
@@ -1162,17 +1163,20 @@ public:
 								}
 								
 								unsigned char priority = messagePriority(message_action, data_byte_1);
+
+								// auto& single_midi_device
+
 								// `emplace_back` is faster than `push_back` because avoids an extra copy
-								midiPins.emplace_back(position_beats_num, position_beats_den, last_called_midi_device, json_midi_message, priority);
+								loopedPins.emplace_back(position_beats_num, position_beats_den, last_called_midi_device, json_midi_message, priority);
 
 								switch(message_action) {
 									case action_note_on:
-										last_note_on = &(midiPins.back());
+										last_note_on = &(loopedPins.back());
 									break;
 									case action_note_off:
 										if (last_note_on != nullptr) {
 											// Note Off always comes next to Note On in the playlist (in sequence)
-											last_note_on->setNoteOffPin( &(midiPins.back()) );
+											last_note_on->setNoteOffPin( &(loopedPins.back()) );
 										}
 									break;
 									default: break;
@@ -1272,7 +1276,7 @@ public:
 			single_midi_device.clearLastPins();
 		}
 
-		midiPins.sort();	// Makes sure pins are sorted first
+		loopedPins.sort();	// Makes sure pins are sorted first
 
 		#ifdef DEBUGGING
 		debugging_now = std::chrono::high_resolution_clock::now();
@@ -1283,7 +1287,7 @@ public:
 		#endif
 
 		// remove redundant pins
-		for (auto pin_it = midiPins.begin(); pin_it != midiPins.end(); ) {
+		for (auto pin_it = loopedPins.begin(); pin_it != loopedPins.end(); ) {
 
 			// Auxiliary variables
 			MidiPin &pluck_pin = *pin_it;	// Just an handy conversion
@@ -1291,7 +1295,7 @@ public:
 
 			// Starts by removing any pin WITHOUT a Pluck Device (Safe Code)
 			if (pluck_device == nullptr) {
-				pin_it = midiPins.erase(pin_it);
+				pin_it = loopedPins.erase(pin_it);
 				++(play_reporting.total_redundant);
 				continue;	// Applies to the `for` loop (`switch` has no `continue`)
 			}
@@ -1304,7 +1308,7 @@ public:
 				case action_note_off:
 				{
 					if (pluck_pin.noteRemoved()) {
-						pin_it = midiPins.erase(pin_it);
+						pin_it = loopedPins.erase(pin_it);
 						++(play_reporting.total_redundant);  // Note Off as no Note On pair (STATS)
 						// By erasing a pin above, there is no need to increase the pin iterator
 						continue;
@@ -1317,7 +1321,7 @@ public:
 					MidiPin* pluck_note_off_pin = pluck_pin.getNoteOffPin();
 					if (pluck_note_off_pin == nullptr) {	// Unclosed notes shouldn't be played at all
 						
-						pin_it = midiPins.erase(pin_it);	// Can't trigger the same note twice at the same time
+						pin_it = loopedPins.erase(pin_it);	// Can't trigger the same note twice at the same time
 						++(play_reporting.total_redundant);	// STATS
 						// By erasing a pin above, there is no need to increase the pin iterator
 						continue;
@@ -1341,7 +1345,7 @@ public:
 								}
 								// Removes the overlapping note completely
 								pluck_pin.removeNote();	// Sets as removed the respective Note Off too
-								pin_it = midiPins.erase(pin_it);	// Can't trigger the same note twice at the same time
+								pin_it = loopedPins.erase(pin_it);	// Can't trigger the same note twice at the same time
 								++(play_reporting.total_redundant);	// STATS
 								// By erasing a pin above, there is no need to increase the pin iterator
 								continue;
@@ -1375,7 +1379,7 @@ public:
 					if (last_status_data_byte_pin != nullptr) {  // Key found
 
 						if (*last_status_data_byte_pin == pluck_pin) {
-							pin_it = midiPins.erase(pin_it);
+							pin_it = loopedPins.erase(pin_it);
 							++(play_reporting.total_redundant);
 						} else {
 							pluck_device->setLastStatusDatabyteOnPin(status_data_byte, &pluck_pin);
@@ -1395,7 +1399,7 @@ public:
 					if (last_status_byte_pin != nullptr) {  // Key found
 
 						if (*last_status_byte_pin == pluck_pin) {
-							pin_it = midiPins.erase(pin_it);
+							pin_it = loopedPins.erase(pin_it);
 							++(play_reporting.total_redundant);
 						} else {
 							pluck_device->setLastStatusbyteOnPin(status_byte, &pluck_pin);
@@ -1415,7 +1419,7 @@ public:
 					if (last_status_byte_pin != nullptr) {  // Key found
 
 						if (*last_status_byte_pin == pluck_pin) {
-							pin_it = midiPins.erase(pin_it);
+							pin_it = loopedPins.erase(pin_it);
 							++(play_reporting.total_redundant);
 						} else {
 							pluck_device->setLastStatusbyteOnPin(status_byte, &pluck_pin);
@@ -1437,7 +1441,7 @@ public:
 
 
 	void addClockingTransportPins(bool rec_transport = false) {
-		play_reporting.total_generated += clocking.addClockAndTransportMessagesToPlay(&midiPins, rec_transport);
+		play_reporting.total_generated += clocking.addClockAndTransportMessagesToPlay(&loopedPins, rec_transport);
 	}
 
 
@@ -1445,7 +1449,7 @@ public:
 
 		#ifdef DEBUGGING
 
-		int error = clocking.applyTime_ms(&midiPins);
+		int error = clocking.applyTime_ms(&loopedPins);
 		debugging_now = std::chrono::high_resolution_clock::now();
 		auto completion_time = std::chrono::duration_cast<std::chrono::microseconds>(debugging_now - debugging_last);
 		long long completion_time_us = completion_time.count();
@@ -1455,7 +1459,7 @@ public:
 
 		#else
 
-		return clocking.applyTime_ms(&midiPins);
+		return clocking.applyTime_ms(&loopedPins);
 
 		#endif
 	}
@@ -1496,7 +1500,7 @@ public:
 				// =========================================================================
 
 				// Needs to be explicit concerning the `std::vector<uint8_t>`
-				midiPins.emplace_back(0.0, device,
+				loopedPins.emplace_back(0.0, device,
 					std::vector<uint8_t>{ 0xF0, 0x7F, 0x7F, 0x01, 0x01, fullFrameHourByte, 0x00, 0x00, 0x00, 0xF7 },
 					clock_start_priority
 				);
@@ -1571,14 +1575,14 @@ public:
 					double triggerTimeMs = qfCount * ms_per_quarter_frame;
 
 					// HERE: Only 2 bytes are sent with an interval of 8.33ms
-					midiPins.emplace_back(triggerTimeMs, device, std::vector<uint8_t>{0xF1, dataByte}, clock_timing_priority);
+					loopedPins.emplace_back(triggerTimeMs, device, std::vector<uint8_t>{0xF1, dataByte}, clock_timing_priority);
 					added_messages++;
 				}
 			}
 			if (added_messages > 0) {
 				play_reporting.total_generated += added_messages;
 				// MTC message have NO ticks, must be sorted by time_ms
-				midiPins.sort([](const MidiPin& a, const MidiPin& b) {
+				loopedPins.sort([](const MidiPin& a, const MidiPin& b) {
 					// For messages without tick set, like the MTC ones
 					if (a.getTime_ms() != b.getTime_ms()) {
 						return a.getTime_ms() < b.getTime_ms();
@@ -1609,7 +1613,7 @@ public:
 			std::cout << "\tTotal incorrect Midi Messages (excluded): " << std::setw(10) << play_reporting.total_incorrect << std::endl;
 			std::cout << "\tTotal redundant Midi Messages (excluded): " << std::setw(10) << play_reporting.total_redundant << std::endl;
 			std::cout << "\tTotal generated Midi Messages (included): " << std::setw(10) << play_reporting.total_generated << std::endl;
-			std::cout << "\tTotal resultant Midi Messages (included): " << std::setw(10) << midiPins.size() << std::endl;
+			std::cout << "\tTotal resultant Midi Messages (included): " << std::setw(10) << loopedPins.size() << std::endl;
 		}
 	}
 
@@ -1645,7 +1649,7 @@ public:
 			uint32_t position_ticks = 0;
 
 			// Loop through the list and remove elements
-			for (auto pin_it = midiPins.begin(); pin_it != midiPins.end(); ++pin_it) {
+			for (auto pin_it = loopedPins.begin(); pin_it != loopedPins.end(); ++pin_it) {
 
 				// Auxiliary variables
 				uint32_t pin_ticks = pin_it->getPositionTicks();
@@ -1723,9 +1727,9 @@ public:
 
 		if (verbose) {
 
-			if (!midiPins.empty()) {	// Avoids division by 0 with `midiPins.size() == 0`
+			if (!loopedPins.empty()) {	// Avoids division by 0 with `loopedPins.size() == 0`
 
-				for (auto &midi_pin : midiPins) {
+				for (auto &midi_pin : loopedPins) {
 					auto delay_time_ms = midi_pin.getDelayTime();
 					play_reporting.total_delay += delay_time_ms;
 					if (delay_time_ms > play_reporting.maximum_delay) {
@@ -1734,9 +1738,9 @@ public:
 				}
 
 				play_reporting.minimum_delay = play_reporting.maximum_delay;
-				play_reporting.average_delay = play_reporting.total_delay / midiPins.size();
+				play_reporting.average_delay = play_reporting.total_delay / loopedPins.size();
 
-				for (auto &midi_pin : midiPins) {
+				for (auto &midi_pin : loopedPins) {
 					auto delay_time_ms = midi_pin.getDelayTime();
 					if (delay_time_ms < play_reporting.minimum_delay) {
 						play_reporting.minimum_delay = delay_time_ms;
@@ -1744,7 +1748,7 @@ public:
 					play_reporting.sd_delay += std::pow(delay_time_ms - play_reporting.average_delay, 2);
 				}
 
-				play_reporting.sd_delay /= midiPins.size();
+				play_reporting.sd_delay /= loopedPins.size();
 				play_reporting.sd_delay = std::sqrt(play_reporting.sd_delay);
 			}
 

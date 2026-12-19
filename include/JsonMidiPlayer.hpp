@@ -610,34 +610,34 @@ class Clocking {
 public:
 
 	// First to run
-	void setLengthTicks(uint32_t num, uint32_t den) {
+	void setClockedLengthTicks(uint32_t num, uint32_t den) {
 		if (den == 1) {	// Measures have an integer amount of Beats
 			_clocked_length_ticks = getTicksFromBeats(num, den);
 		}
 	}
 
 
-	uint32_t getLengthTicks() const {
+	uint32_t getClockedLengthTicks() const {
 		return _clocked_length_ticks;
 	}
 
 
-	double getLengthTime_ms() const {
+	double getClockedLengthTime_ms() const {
 		return _clocked_length_time_ms;
 	}
 
 
-	void setPrerollTicks(uint32_t prerollTicks) {
-		_preroll_length_ticks = prerollTicks;
+	void setPrerollLengthTicks(uint32_t preroll_length_ticks) {
+		_preroll_length_ticks = preroll_length_ticks;
 	}
 
 
-	uint32_t getPrerollTicks() const {
+	uint32_t getPrerollLengthTicks() const {
 		return _preroll_length_ticks;
 	}
 
 
-	double getPrerollTime_ms() const {
+	double getPrerollLengthTime_ms() const {
 		return _preroll_length_time_ms;
 	}
 
@@ -1013,7 +1013,7 @@ public:
 			const auto& lb = jsonFileClocking.at("length_beats");
 			uint32_t length_beats_num = lb.at(0).get<uint32_t>();
 			uint32_t length_beats_den = lb.at(1).get<uint32_t>();
-			clocking.setLengthTicks(length_beats_num, length_beats_den);
+			clocking.setClockedLengthTicks(length_beats_num, length_beats_den);
 
 			if (bpm > 0) {
 				int16_t bpm_10 = (int16_t)bpm * 10;
@@ -1488,7 +1488,7 @@ public:
 			prerollPins.sort();	// Makes sure pins are sorted first
 
 			const uint32_t max_position = prerollPins.back().getPositionTicks();
-			clocking.setPrerollTicks(max_position);
+			clocking.setPrerollLengthTicks(max_position);
 
 			for (auto& pin : prerollPins) {
 				pin.setPositionTicks(max_position - pin.getPositionTicks());
@@ -1543,9 +1543,9 @@ public:
 		size_t added_messages = 0;
 
 
-		if (clocking.getLengthTicks() > 0) {
+		if (clocking.getClockedLengthTicks() > 0) {
 
-			const double totalDurationMs = clocking.getLengthTime_ms();
+			const double totalDurationMs = clocking.getClockedLengthTime_ms();
 			double ms_per_quarter_frame = 1000.0 / 120.0;
 			int fps_type = 3;
 			int fps_value = 30;
@@ -1682,7 +1682,7 @@ public:
 			std::cout << "Data stats reporting:" << std::endl;
 			std::cout << "\tMidi Messages processing time (ms):       " << std::setw(10) << real_processing_json_time << std::endl;
 			std::cout << "\tMidi Ports opening time (ms):             " << std::setw(10) << play_reporting.ports_opening << std::endl;
-			std::cout << "\tSingle loop length (beats):               " << std::setw(10) << clocking.getLengthTicks() / TICKS_PER_BEAT << std::endl;
+			std::cout << "\tSingle loop length (beats):               " << std::setw(10) << clocking.getClockedLengthTicks() / TICKS_PER_BEAT << std::endl;
 			std::cout << "\tTotal validated Midi Messages (accepted): " << std::setw(10) << play_reporting.total_validated << std::endl;
 			std::cout << "\tTotal incorrect Midi Messages (excluded): " << std::setw(10) << play_reporting.total_incorrect << std::endl;
 			std::cout << "\tTotal redundant Midi Messages (excluded): " << std::setw(10) << play_reporting.total_redundant << std::endl;
@@ -1694,7 +1694,7 @@ public:
 
 	void printPlayingTime(int loops, bool verbose) {
 		if (verbose) {
-			size_t duration_time_sec = std::round(clocking.getLengthTime_ms() * loops / 1000);
+			size_t duration_time_sec = std::round(clocking.getClockedLengthTime_ms() * loops / 1000);
 			if (loops == 1) {
 				std::cout << "The playlist will now be played in 1 loop for "
 				<< duration_time_sec / 60 << " minutes and " << duration_time_sec % 60 << " seconds..." << std::endl;
@@ -1783,11 +1783,11 @@ public:
 	
 	void loopPlaylist(int loops) {
 
-		const uint32_t prerollLengthTicks = clocking.getPrerollTicks();
-		const double prerollLengthTime_ms = clocking.getPrerollTime_ms();
+		const uint32_t prerollLengthTicks = clocking.getPrerollLengthTicks();
+		const double prerollLengthTime_ms = clocking.getPrerollLengthTime_ms();
 		
-		const uint32_t clockedLengthTicks = clocking.getLengthTicks();
-		const double clockedLengthTime_ms = clocking.getLengthTime_ms();
+		const uint32_t clockedLengthTicks = clocking.getClockedLengthTicks();
+		const double clockedLengthTime_ms = clocking.getClockedLengthTime_ms();
 
 		const double fullLengthTime_ms = prerollLengthTime_ms + clockedLengthTime_ms;
 		

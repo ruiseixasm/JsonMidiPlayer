@@ -1283,10 +1283,6 @@ private:
 
 		loopedPins.sort();	// Makes sure pins are sorted first
 
-		for (auto& single_midi_device : existing_midi_devices) {
-			single_midi_device.clearLastPins();
-		}
-
 		// remove redundant pins
 		for (auto pin_it = midiPins.begin(); pin_it != midiPins.end(); ) {
 
@@ -1455,6 +1451,10 @@ public:
 			}
 
 			sanitizePins(prerollPins);	// Already includes `sort()`
+			
+			for (auto& single_midi_device : existing_midi_devices) {
+				single_midi_device.clearLastPins();
+			}
 		}
 
 		sanitizePins(loopedPins);

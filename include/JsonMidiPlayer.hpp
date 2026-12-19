@@ -1277,25 +1277,18 @@ public:
 		return 0;
 	}
 
+private:
 
-	void prepareMidiPins() {
+	void sanitizePins(std::list<MidiPin>& midiPins) {
+
+		loopedPins.sort();	// Makes sure pins are sorted first
 
 		for (auto& single_midi_device : existing_midi_devices) {
 			single_midi_device.clearLastPins();
 		}
 
-		loopedPins.sort();	// Makes sure pins are sorted first
-
-		#ifdef DEBUGGING
-		debugging_now = std::chrono::high_resolution_clock::now();
-		auto completion_time = std::chrono::duration_cast<std::chrono::microseconds>(debugging_now - debugging_last);
-		long long completion_time_us = completion_time.count();
-		std::cout << "\t\tSORTING FULLY PROCESSED IN: " << completion_time_us << " microseconds" << std::endl;
-		debugging_last = std::chrono::high_resolution_clock::now();
-		#endif
-
 		// remove redundant pins
-		for (auto pin_it = loopedPins.begin(); pin_it != loopedPins.end(); ) {
+		for (auto pin_it = midiPins.begin(); pin_it != midiPins.end(); ) {
 
 			// Auxiliary variables
 			MidiPin &pluck_pin = *pin_it;	// Just an handy conversion
@@ -1303,7 +1296,7 @@ public:
 
 			// Starts by removing any pin WITHOUT a Pluck Device (Safe Code)
 			if (pluck_device == nullptr) {
-				pin_it = loopedPins.erase(pin_it);
+				pin_it = midiPins.erase(pin_it);
 				++(play_reporting.total_redundant);
 				continue;	// Applies to the `for` loop (`switch` has no `continue`)
 			}
@@ -1316,7 +1309,7 @@ public:
 				case action_note_off:
 				{
 					if (pluck_pin.noteRemoved()) {
-						pin_it = loopedPins.erase(pin_it);
+						pin_it = midiPins.erase(pin_it);
 						++(play_reporting.total_redundant);  // Note Off as no Note On pair (STATS)
 						// By erasing a pin above, there is no need to increase the pin iterator
 						continue;
@@ -1329,7 +1322,7 @@ public:
 					MidiPin* pluck_note_off_pin = pluck_pin.getNoteOffPin();
 					if (pluck_note_off_pin == nullptr) {	// Unclosed notes shouldn't be played at all
 						
-						pin_it = loopedPins.erase(pin_it);	// Can't trigger the same note twice at the same time
+						pin_it = midiPins.erase(pin_it);	// Can't trigger the same note twice at the same time
 						++(play_reporting.total_redundant);	// STATS
 						// By erasing a pin above, there is no need to increase the pin iterator
 						continue;
@@ -1353,7 +1346,7 @@ public:
 								}
 								// Removes the overlapping note completely
 								pluck_pin.removeNote();	// Sets as removed the respective Note Off too
-								pin_it = loopedPins.erase(pin_it);	// Can't trigger the same note twice at the same time
+								pin_it = midiPins.erase(pin_it);	// Can't trigger the same note twice at the same time
 								++(play_reporting.total_redundant);	// STATS
 								// By erasing a pin above, there is no need to increase the pin iterator
 								continue;
@@ -1387,7 +1380,7 @@ public:
 					if (last_status_data_byte_pin != nullptr) {  // Key found
 
 						if (*last_status_data_byte_pin == pluck_pin) {
-							pin_it = loopedPins.erase(pin_it);
+							pin_it = midiPins.erase(pin_it);
 							++(play_reporting.total_redundant);
 						} else {
 							pluck_device->setLastStatusDatabyteOnPin(status_data_byte, &pluck_pin);
@@ -1407,7 +1400,7 @@ public:
 					if (last_status_byte_pin != nullptr) {  // Key found
 
 						if (*last_status_byte_pin == pluck_pin) {
-							pin_it = loopedPins.erase(pin_it);
+							pin_it = midiPins.erase(pin_it);
 							++(play_reporting.total_redundant);
 						} else {
 							pluck_device->setLastStatusbyteOnPin(status_byte, &pluck_pin);
@@ -1427,7 +1420,7 @@ public:
 					if (last_status_byte_pin != nullptr) {  // Key found
 
 						if (*last_status_byte_pin == pluck_pin) {
-							pin_it = loopedPins.erase(pin_it);
+							pin_it = midiPins.erase(pin_it);
 							++(play_reporting.total_redundant);
 						} else {
 							pluck_device->setLastStatusbyteOnPin(status_byte, &pluck_pin);
@@ -1445,6 +1438,24 @@ public:
 				break;
 			}
 		}
+	}
+
+public:
+
+	void prepareMidiPins() {
+
+		
+
+		sanitizePins(loopedPins);
+
+		#ifdef DEBUGGING
+		debugging_now = std::chrono::high_resolution_clock::now();
+		auto completion_time = std::chrono::duration_cast<std::chrono::microseconds>(debugging_now - debugging_last);
+		long long completion_time_us = completion_time.count();
+		std::cout << "\t\tSORTING FULLY PROCESSED IN: " << completion_time_us << " microseconds" << std::endl;
+		debugging_last = std::chrono::high_resolution_clock::now();
+		#endif
+
 	}
 
 

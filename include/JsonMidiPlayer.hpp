@@ -1118,7 +1118,8 @@ public:
 				// Keeps the last called device in the JsonMidiPlayer file
 				MidiDevice* last_called_midi_device = nullptr;
 				// Keeps track of the last Midi Note On pin
-				MidiPin* last_note_on = nullptr;
+				std::list<MidiPin> *last_midi_pins = nullptr;
+				MidiPin* note_on_pin = nullptr;
 				// Just the declarations, no need to set them
 				unsigned char data_byte_1;
 				unsigned char data_byte_2;
@@ -1133,6 +1134,10 @@ public:
 						// Create an API with the default API
 						try
 						{
+							unsigned char status_byte = jsonPlaylistItem["midi_message"]["status_byte"];
+							std::vector<unsigned char> json_midi_message = { status_byte }; // Starts the json_midi_message to a new Status Byte
+							unsigned char message_action = status_byte & 0xF0;
+
 							const auto& pb = jsonPlaylistItem.at("position_beats");
 							int32_t position_beats_num = pb.at(0).get<int32_t>();
 							int32_t position_beats_den = pb.at(1).get<int32_t>();
@@ -1142,18 +1147,26 @@ public:
 							}
 
 							auto* midiPins = &loopedPins;
-							if (position_beats_num < 0) {
+
+							if (message_action == action_note_off && last_midi_pins != nullptr) {
+								// Note Off always comes next to Note On in the playlist (in sequence)
+								midiPins = last_midi_pins;
+								if (midiPins == &prerollPins) {
+									if (position_beats_num > 0) {
+										position_beats_num = 0;
+									} else {
+										position_beats_num = -position_beats_num;
+									}
+								}
+
+							} else if (position_beats_num < 0) {
 								if (position_beats_num == INT32_MIN) {
 									continue;
 								}
 								midiPins = &prerollPins;
 								position_beats_num = -position_beats_num;
 							}
-
-							unsigned char status_byte = jsonPlaylistItem["midi_message"]["status_byte"];
-							std::vector<unsigned char> json_midi_message = { status_byte }; // Starts the json_midi_message to a new Status Byte
-							
-							unsigned char message_action = status_byte & 0xF0;
+							last_midi_pins = midiPins;
 
 							// Where the Midi message is set
 							switch (message_action) {
@@ -1185,6 +1198,11 @@ public:
 							}
 							
 							unsigned char priority = messagePriority(message_action, data_byte_1);
+							
+							// After the note on it always comes the respective note Off
+							if (message_action == action_note_off) {
+								note_on_pin = &(midiPins->back());
+							}
 
 							// `emplace_back` is faster than `push_back` because avoids an extra copy
 							midiPins->emplace_back(
@@ -1192,17 +1210,9 @@ public:
 								last_called_midi_device, json_midi_message, priority
 							);
 
-							switch(message_action) {
-								case action_note_on:
-									last_note_on = &(midiPins->back());
-								break;
-								case action_note_off:
-									if (last_note_on != nullptr) {
-										// Note Off always comes next to Note On in the playlist (in sequence)
-										last_note_on->setNoteOffPin( &(midiPins->back()) );
-									}
-								break;
-								default: break;
+							// After the note on it always comes the respective note Off
+							if (message_action == action_note_off) {
+								note_on_pin->setNoteOffPin( &(midiPins->back()) );
 							}
 
 							play_reporting.total_incorrect--;    // Cancels out the initial ++ increase at the beginning of the for loop

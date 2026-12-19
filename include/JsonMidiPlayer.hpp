@@ -1694,7 +1694,9 @@ public:
 
 	void printPlayingTime(int loops, bool verbose) {
 		if (verbose) {
-			size_t duration_time_sec = std::round(clocking.getClockedLengthTime_ms() * loops / 1000);
+			double prerollLengthTime_ms = clocking.getPrerollLengthTime_ms();
+			double clockedLengthTime_ms = clocking.getClockedLengthTime_ms();
+			size_t duration_time_sec = std::round((prerollLengthTime_ms + clockedLengthTime_ms) * loops / 1000);
 			if (loops == 1) {
 				std::cout << "The playlist will now be played in 1 loop for "
 				<< duration_time_sec / 60 << " minutes and " << duration_time_sec % 60 << " seconds..." << std::endl;

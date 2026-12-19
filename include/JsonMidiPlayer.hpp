@@ -1705,10 +1705,11 @@ public:
 		}
 	}
 
+
 private:
 
 	void playMidiPins(std::list<MidiPin>& midiPins, uint32_t lengthTicks, double lengthTime_ms,
-		const std::chrono::steady_clock::time_point &reference_start, const double playing_time_ms) {
+		const std::chrono::steady_clock::time_point &reference_start, const double position_time_ms) {
 
 		uint32_t position_ticks = 0;
 
@@ -1719,7 +1720,7 @@ private:
 			uint32_t pin_ticks = pin_it->getPositionTicks();
 
 			// Pin position time
-			long long next_pin_time_us = std::round((playing_time_ms + pin_it->getTime_ms() + play_reporting.total_drag) * 1000);
+			long long next_pin_time_us = std::round((position_time_ms + pin_it->getTime_ms() + play_reporting.total_drag) * 1000);
 			if (pin_ticks > position_ticks || pin_it->isAnMtcPin()) {	// MTC messages always at 0
 
 				auto playing_now = std::chrono::high_resolution_clock::now();
@@ -1766,7 +1767,7 @@ private:
 		if (lengthTicks > position_ticks) {
 
 			// Finish position time
-			long long finish_time_us = std::round((playing_time_ms + lengthTime_ms + play_reporting.total_drag) * 1000);
+			long long finish_time_us = std::round((position_time_ms + lengthTime_ms + play_reporting.total_drag) * 1000);
 			
 			auto playing_now = std::chrono::high_resolution_clock::now();
 			auto elapsed_time = std::chrono::duration_cast<std::chrono::microseconds>(playing_now - reference_start);
@@ -1778,42 +1779,28 @@ private:
 	}
 
 
-	void loopMidiPins(std::list<MidiPin>& midiPins, uint32_t lengthTicks, double lengthTime_ms, int loops = 1) {
+public:
+	
+	void loopPlaylist(int loops) {
 
+		const uint32_t prerollLengthTicks = clocking.getPrerollTicks();
+		const double prerollLengthTime_ms = clocking.getPrerollTime_ms();
+		
+		const uint32_t clockedLengthTicks = clocking.getLengthTicks();
+		const double clockedLengthTime_ms = clocking.getLengthTime_ms();
+
+		const double fullLengthTime_ms = prerollLengthTime_ms + clockedLengthTime_ms;
+		
 		const std::chrono::steady_clock::time_point reference_start = std::chrono::high_resolution_clock::now();
 
 		for (int loop_i = 0; loop_i < loops; ++loop_i) {
 
-			const double play_time_ms = lengthTime_ms * loop_i;
-			playMidiPins(midiPins, lengthTicks, lengthTime_ms, reference_start, play_time_ms);
+			double position_time_ms = fullLengthTime_ms * loop_i;
+			playMidiPins(prerollPins, prerollLengthTicks, prerollLengthTime_ms, reference_start, position_time_ms);
+
+			position_time_ms += prerollLengthTime_ms;
+			playMidiPins(loopedPins, clockedLengthTicks, clockedLengthTime_ms, reference_start, position_time_ms);
 		}
-	}
-
-
-public:
-	
-	void playPreroll() {
-		if (!prerollPins.empty()) {
-			const uint32_t lengthTicks = clocking.getPrerollTicks();
-			const double lengthTime_ms = clocking.getPrerollTime_ms();
-			loopMidiPins(prerollPins, lengthTicks, lengthTime_ms);
-		}
-	}
-
-
-	void loopPlaylist(int loops) {
-
-		const uint32_t lengthTicks = clocking.getLengthTicks();
-		const double lengthTime_ms = clocking.getLengthTime_ms();
-		loopMidiPins(loopedPins, lengthTicks, lengthTime_ms, loops);
-
-		#ifdef DEBUGGING
-		debugging_now = std::chrono::high_resolution_clock::now();
-		auto completion_time = std::chrono::duration_cast<std::chrono::microseconds>(debugging_now - debugging_last);
-		long long completion_time_us = completion_time.count();
-		std::cout << "\t\tPLAYING FULLY PROCESSED IN: " << completion_time_us << " microseconds" << std::endl;
-		debugging_last = std::chrono::high_resolution_clock::now();
-		#endif
 	}
 
 

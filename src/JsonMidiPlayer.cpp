@@ -62,7 +62,6 @@ int play(const char* json_str, int loops, int bpm, int rec_transport, int mtc_fp
 	player.reportProcessing(verbose);
 	// Midi pins playing
 	player.printPlayingTime(loops, verbose);
-	player.playPreroll();
 	player.loopPlaylist(loops);
 	player.reportPlaying(verbose);
 

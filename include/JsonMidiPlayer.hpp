@@ -905,7 +905,7 @@ struct PlayReporting {
 
 class Player {
 
-	std::chrono::high_resolution_clock::time_point data_processing_start;
+	std::chrono::steady_clock::time_point data_processing_start;
 	PlayReporting play_reporting;
 
 	Clocking clocking;
@@ -915,9 +915,9 @@ class Player {
 
 
     #ifdef DEBUGGING
-    std::chrono::high_resolution_clock::time_point debugging_start;
-    std::chrono::high_resolution_clock::time_point debugging_now;
-    std::chrono::high_resolution_clock::time_point debugging_last;
+    std::chrono::steady_clock::time_point debugging_start;
+    std::chrono::steady_clock::time_point debugging_now;
+    std::chrono::steady_clock::time_point debugging_last;
     #endif
 
 public:
@@ -929,7 +929,7 @@ public:
 		setRealTimeScheduling();
     
 		#ifdef DEBUGGING
-		debugging_start = std::chrono::high_resolution_clock::now();
+		debugging_start = std::chrono::steady_clock::now();
 		debugging_now = debugging_start;
 		debugging_last = debugging_start;
 		#endif
@@ -962,11 +962,11 @@ public:
         }
 		
         #ifdef DEBUGGING
-        debugging_now = std::chrono::high_resolution_clock::now();
+        debugging_now = std::chrono::steady_clock::now();
         auto completion_time = std::chrono::duration_cast<std::chrono::microseconds>(debugging_now - debugging_last);
         long long completion_time_us = completion_time.count();
         std::cout << "\t\tMIDI DEVICES FULLY PROCESSED IN: " << completion_time_us << " microseconds" << std::endl;
-        debugging_last = std::chrono::high_resolution_clock::now();
+        debugging_last = std::chrono::steady_clock::now();
         #endif
 
 		return 0;
@@ -977,7 +977,7 @@ public:
 
         if (verbose) std::cout << "Devices connected:" << std::endl;;
 
-        data_processing_start = std::chrono::high_resolution_clock::now();
+        data_processing_start = std::chrono::steady_clock::now();
 
         try {
 
@@ -1070,9 +1070,9 @@ public:
 									//
 									// Where the Device Port is connected/opened (Main reason for errors)
 									//
-									auto port_opening_start = std::chrono::high_resolution_clock::now();
+									auto port_opening_start = std::chrono::steady_clock::now();
 									single_midi_device.openPort();
-									auto port_opening_finish = std::chrono::high_resolution_clock::now();
+									auto port_opening_finish = std::chrono::steady_clock::now();
 									auto port_processing_time = std::chrono::duration_cast<std::chrono::milliseconds>(
 										port_opening_finish - port_opening_start
 									);
@@ -1268,11 +1268,11 @@ public:
 									//
 									// Where the Device Port is connected/opened (Main reason for errors)
 									//
-									auto port_opening_start = std::chrono::high_resolution_clock::now();
+									auto port_opening_start = std::chrono::steady_clock::now();
 
 									single_midi_device.openPort();
 
-									auto port_opening_finish = std::chrono::high_resolution_clock::now();
+									auto port_opening_finish = std::chrono::steady_clock::now();
 									auto port_processing_time = std::chrono::duration_cast<std::chrono::milliseconds>(port_opening_finish - port_opening_start);
 									play_reporting.ports_opening += port_processing_time.count();
 
@@ -1310,11 +1310,11 @@ public:
 		}
 		
         #ifdef DEBUGGING
-        debugging_now = std::chrono::high_resolution_clock::now();
+        debugging_now = std::chrono::steady_clock::now();
         auto completion_time = std::chrono::duration_cast<std::chrono::microseconds>(debugging_now - debugging_last);
         long long completion_time_us = completion_time.count();
         std::cout << "\t\tJSON DATA FULLY PROCESSED IN: " << completion_time_us << " microseconds" << std::endl;
-        debugging_last = std::chrono::high_resolution_clock::now();
+        debugging_last = std::chrono::steady_clock::now();
         #endif
 
 		return 0;
@@ -1504,11 +1504,11 @@ public:
 		sanitizePins(clockedPins);
 
 		#ifdef DEBUGGING
-		debugging_now = std::chrono::high_resolution_clock::now();
+		debugging_now = std::chrono::steady_clock::now();
 		auto completion_time = std::chrono::duration_cast<std::chrono::microseconds>(debugging_now - debugging_last);
 		long long completion_time_us = completion_time.count();
 		std::cout << "\t\tSORTING FULLY PROCESSED IN: " << completion_time_us << " microseconds" << std::endl;
-		debugging_last = std::chrono::high_resolution_clock::now();
+		debugging_last = std::chrono::steady_clock::now();
 		#endif
 
 	}
@@ -1524,11 +1524,11 @@ public:
 		#ifdef DEBUGGING
 
 		int error = clocking.applyTime_ms(&prerollPins, &clockedPins);
-		debugging_now = std::chrono::high_resolution_clock::now();
+		debugging_now = std::chrono::steady_clock::now();
 		auto completion_time = std::chrono::duration_cast<std::chrono::microseconds>(debugging_now - debugging_last);
 		long long completion_time_us = completion_time.count();
 		std::cout << "\t\tSETTING TIME MS IN: " << completion_time_us << " microseconds" << std::endl;
-		debugging_last = std::chrono::high_resolution_clock::now();
+		debugging_last = std::chrono::steady_clock::now();
 		return error;
 
 		#else
@@ -1670,7 +1670,7 @@ public:
 
 	void reportProcessing(bool verbose) {
 		if (verbose) {
-			auto data_processing_finish = std::chrono::high_resolution_clock::now();
+			auto data_processing_finish = std::chrono::steady_clock::now();
 			auto data_processing_time = std::chrono::duration_cast<std::chrono::milliseconds>(data_processing_finish - data_processing_start);
 			play_reporting.json_processing = data_processing_time.count();
 			size_t real_processing_json_time = 0;
@@ -1725,7 +1725,7 @@ private:
 			long long next_pin_time_us = std::round((position_time_ms + pin_it->getTime_ms() + play_reporting.total_drag) * 1000);
 			if (pin_ticks > position_ticks || pin_it->isAnMtcPin()) {	// MTC messages always at 0
 
-				auto chrono_now = std::chrono::high_resolution_clock::now();
+				auto chrono_now = std::chrono::steady_clock::now();
 				auto chrono_elapsed_time = std::chrono::duration_cast<std::chrono::microseconds>(chrono_now - chrono_start);
 				long long elapsed_time_us = chrono_elapsed_time.count();
 				long long sleep_time_us = next_pin_time_us > elapsed_time_us ? next_pin_time_us - elapsed_time_us : 0;
@@ -1744,7 +1744,7 @@ private:
 				}
 			}
 
-			auto pluck_time = std::chrono::high_resolution_clock::now() - chrono_start;
+			auto pluck_time = std::chrono::steady_clock::now() - chrono_start;
 			pin_it->pluckTooth();  // as soon as possible! <----- Midi Send
 
 			auto pluck_time_us = static_cast<double>(
@@ -1771,7 +1771,7 @@ private:
 			// Finish position time
 			long long finish_time_us = std::round((position_time_ms + lengthTime_ms + play_reporting.total_drag) * 1000);
 			
-			auto playing_now = std::chrono::high_resolution_clock::now();
+			auto playing_now = std::chrono::steady_clock::now();
 			auto elapsed_time = std::chrono::duration_cast<std::chrono::microseconds>(playing_now - chrono_start);
 			long long elapsed_time_us = elapsed_time.count();
 			long long sleep_time_us = finish_time_us > elapsed_time_us ? finish_time_us - elapsed_time_us : 0;
@@ -1793,7 +1793,7 @@ public:
 
 		const double fullLengthTime_ms = prerollLengthTime_ms + clockedLengthTime_ms;
 		
-		const std::chrono::steady_clock::time_point chrono_start = std::chrono::high_resolution_clock::now();
+		const std::chrono::steady_clock::time_point chrono_start = std::chrono::steady_clock::now();
 
 		for (int loop_i = 0; loop_i < loops; ++loop_i) {
 

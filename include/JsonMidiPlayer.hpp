@@ -557,10 +557,11 @@ class Clocking {
 	uint32_t _preroll_length_ticks = 0;
 	double _preroll_length_time_ms = 0.0;
 	std::list<Tempo> _tempos;
-    std::vector<MidiDevice*> _clocked_devices;
-    std::vector<MidiDevice*> _transport_devices;
-    std::vector<MidiDevice*> _mmc_devices;
-    std::vector<MidiDevice*> _mtc_devices;
+	// Single devices, avoids redundant clocking
+    std::unordered_set<MidiDevice*> _clocked_devices;
+    std::unordered_set<MidiDevice*> _transport_devices;
+    std::unordered_set<MidiDevice*> _mmc_devices;
+    std::unordered_set<MidiDevice*> _mtc_devices;
 	mutable RampCursor _ramp_cursor;
 
 
@@ -650,7 +651,7 @@ public:
 
 
 	void addClockedDevice(MidiDevice* midi_device) {
-		_clocked_devices.push_back(midi_device);
+		_clocked_devices.insert(midi_device);
 		#ifdef DEBUGGING
         std::cout << "\n\t\tADDED CLOCKED DEVICE" << std::endl;
 		#endif
@@ -658,7 +659,7 @@ public:
 
 
 	void addTransportDevice(MidiDevice* midi_device) {
-		_transport_devices.push_back(midi_device);
+		_transport_devices.insert(midi_device);
 		#ifdef DEBUGGING
         std::cout << "\n\t\tADDED TRANSPORT DEVICE" << std::endl;
 		#endif
@@ -666,7 +667,7 @@ public:
 
 
 	void addMMCDevice(MidiDevice* midi_device) {
-		_mmc_devices.push_back(midi_device);
+		_mmc_devices.insert(midi_device);
 		#ifdef DEBUGGING
         std::cout << "\n\t\tADDED MMC DEVICE" << std::endl;
 		#endif
@@ -674,14 +675,14 @@ public:
 
 
 	void addMTCDevice(MidiDevice* midi_device) {
-		_mtc_devices.push_back(midi_device);
+		_mtc_devices.insert(midi_device);
 		#ifdef DEBUGGING
         std::cout << "\n\t\tADDED MTC DEVICE" << std::endl;
 		#endif
 	}
 
 
-	const std::vector<MidiDevice*>& getMTCDevices() const {
+	const std::unordered_set<MidiDevice*>& getMTCDevices() const {
 		return _mtc_devices;
 	}
 
@@ -1561,7 +1562,7 @@ public:
 			uint8_t fullFrameHourByte = 0x00 | (fps_type << 5);
 
 			// const by reference (&)
-			const std::vector<MidiDevice*>& mtc_devices = clocking.getMTCDevices();
+			const std::unordered_set<MidiDevice*>& mtc_devices = clocking.getMTCDevices();
 
 			const unsigned char clock_start_priority 	= messagePriority(system_clock_start);
 			const unsigned char clock_timing_priority 	= messagePriority(system_timing_clock);

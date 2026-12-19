@@ -755,8 +755,7 @@ public:
 	}
 
 
-
-	int applyTime_ms(std::list<MidiPin> *loopedPins) {
+	int applyTime_ms(std::list<MidiPin> *prerollPins, std::list<MidiPin> *loopedPins) {
     	if (_tempos.empty()) {
 			// In this scenario all the pins ned to be removed or they will be triggered at the same time at 0 ms !
     		loopedPins->clear();
@@ -794,6 +793,21 @@ public:
 				);
 			}
 		}
+
+
+		if (!prerollPins->empty()) {
+
+			prerollPins->sort();	// Makes sure the pins are sorted first
+			auto first_tempo_it = _tempos.begin();
+
+			for (auto pin_it = prerollPins->begin(); pin_it != prerollPins->end(); ++pin_it) {
+
+				uint32_t pin_ticks = pin_it->getPositionTicks();
+				double pin_time_ms = extrapolateAbsoluteTime_ms(*first_tempo_it, pin_ticks);
+				pin_it->setTime_ms(pin_time_ms);
+			}
+		}
+
 
 		loopedPins->sort();	// Makes sure the pins are sorted first
 
@@ -835,7 +849,7 @@ public:
 		return 0;
 	}
 	
-	
+
 	// beats_per_second	= (1 / 60) * BPM
 	// seconds_per_ms   = 1,000
 	// ticks_per_beat   = 960
@@ -1489,7 +1503,7 @@ public:
 
 		#else
 
-		return clocking.applyTime_ms(&loopedPins);
+		return clocking.applyTime_ms(&prerollPins, &loopedPins);
 
 		#endif
 	}

@@ -1709,7 +1709,7 @@ public:
 private:
 
 	void playMidiPins(std::list<MidiPin>& midiPins, uint32_t lengthTicks, double lengthTime_ms,
-		const std::chrono::steady_clock::time_point &reference_start, const double position_time_ms) {
+		const std::chrono::steady_clock::time_point &chrono_start, const double position_time_ms) {
 
 		uint32_t position_ticks = 0;
 
@@ -1723,9 +1723,9 @@ private:
 			long long next_pin_time_us = std::round((position_time_ms + pin_it->getTime_ms() + play_reporting.total_drag) * 1000);
 			if (pin_ticks > position_ticks || pin_it->isAnMtcPin()) {	// MTC messages always at 0
 
-				auto playing_now = std::chrono::high_resolution_clock::now();
-				auto elapsed_time = std::chrono::duration_cast<std::chrono::microseconds>(playing_now - reference_start);
-				long long elapsed_time_us = elapsed_time.count();
+				auto chrono_now = std::chrono::high_resolution_clock::now();
+				auto chrono_elapsed_time = std::chrono::duration_cast<std::chrono::microseconds>(chrono_now - chrono_start);
+				long long elapsed_time_us = chrono_elapsed_time.count();
 				long long sleep_time_us = next_pin_time_us > elapsed_time_us ? next_pin_time_us - elapsed_time_us : 0;
 
 				if (sleep_time_us > 0) highResolutionSleep(sleep_time_us);  // Sleep for x microseconds
@@ -1742,7 +1742,7 @@ private:
 				}
 			}
 
-			auto pluck_time = std::chrono::high_resolution_clock::now() - reference_start;
+			auto pluck_time = std::chrono::high_resolution_clock::now() - chrono_start;
 			pin_it->pluckTooth();  // as soon as possible! <----- Midi Send
 
 			auto pluck_time_us = static_cast<double>(
@@ -1770,7 +1770,7 @@ private:
 			long long finish_time_us = std::round((position_time_ms + lengthTime_ms + play_reporting.total_drag) * 1000);
 			
 			auto playing_now = std::chrono::high_resolution_clock::now();
-			auto elapsed_time = std::chrono::duration_cast<std::chrono::microseconds>(playing_now - reference_start);
+			auto elapsed_time = std::chrono::duration_cast<std::chrono::microseconds>(playing_now - chrono_start);
 			long long elapsed_time_us = elapsed_time.count();
 			long long sleep_time_us = finish_time_us > elapsed_time_us ? finish_time_us - elapsed_time_us : 0;
 
@@ -1791,15 +1791,15 @@ public:
 
 		const double fullLengthTime_ms = prerollLengthTime_ms + clockedLengthTime_ms;
 		
-		const std::chrono::steady_clock::time_point reference_start = std::chrono::high_resolution_clock::now();
+		const std::chrono::steady_clock::time_point chrono_start = std::chrono::high_resolution_clock::now();
 
 		for (int loop_i = 0; loop_i < loops; ++loop_i) {
 
 			double position_time_ms = fullLengthTime_ms * loop_i;
-			playMidiPins(prerollPins, prerollLengthTicks, prerollLengthTime_ms, reference_start, position_time_ms);
+			playMidiPins(prerollPins, prerollLengthTicks, prerollLengthTime_ms, chrono_start, position_time_ms);
 
 			position_time_ms += prerollLengthTime_ms;
-			playMidiPins(loopedPins, clockedLengthTicks, clockedLengthTime_ms, reference_start, position_time_ms);
+			playMidiPins(loopedPins, clockedLengthTicks, clockedLengthTime_ms, chrono_start, position_time_ms);
 		}
 	}
 

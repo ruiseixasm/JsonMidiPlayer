@@ -256,7 +256,7 @@ class MidiDevice {
 			return nullptr; // Not found
 		}
 
-		
+
 		void clearLastPins() {
 			channelpitch_last_pins_note_on.clear();
 			statusbyte_last_pins.clear();
@@ -1267,6 +1267,10 @@ public:
 
 
 	void prepareMidiPins() {
+
+		for (auto& single_midi_device : existing_midi_devices) {
+			single_midi_device.clearLastPins();
+		}
 
 		midiPins.sort();	// Makes sure pins are sorted first
 

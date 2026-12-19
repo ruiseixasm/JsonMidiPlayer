@@ -556,8 +556,6 @@ class Clocking {
     double _length_time_ms = 0.0;
 	uint32_t _prerollTicks = 0;
 	double _prerollTime_ms = 0.0;
-	uint32_t _loopedTicks = 0;
-	double _loopedTime_ms = 0.0;
 	std::list<Tempo> _tempos;
     std::vector<MidiDevice*> _clocked_devices;
     std::vector<MidiDevice*> _transport_devices;
@@ -641,21 +639,6 @@ public:
 
 	double getPrerollTime_ms() const {
 		return _prerollTime_ms;
-	}
-
-
-	void setLoopedTicks(uint32_t loopedTicks) {
-		_loopedTicks = loopedTicks;
-	}
-
-
-	uint32_t getLoopedTicks() const {
-		return _loopedTicks;
-	}
-
-
-	double getLoopedTime_ms() const {
-		return _loopedTime_ms;
 	}
 
 
@@ -840,6 +823,7 @@ public:
 				double pin_time_ms = extrapolateAbsoluteTime_ms(*first_tempo_it, pin_ticks);
 				pin_it->setTime_ms(pin_time_ms);
 			}
+			_prerollTime_ms = extrapolateAbsoluteTime_ms(*first_tempo_it, _prerollTicks);
 		}
 
 
@@ -1723,10 +1707,8 @@ public:
 
 private:
 
-	void loopMidiPins(std::list<MidiPin>& midiPins, int loops = 1, bool respect_length = false) {
+	void loopMidiPins(std::list<MidiPin>& midiPins, uint32_t lengthTicks, double lengthTime_ms, int loops = 1) {
 
-		const uint32_t lengthTicks = clocking.getLengthTicks();
-		const double lengthTime_ms = clocking.getLengthTime_ms();
 		const auto playing_start = std::chrono::high_resolution_clock::now();
 
 		for (int loop_i = 0; loop_i < loops; ++loop_i) {
@@ -1785,7 +1767,7 @@ private:
 				}
 			}
 
-			if (respect_length && lengthTicks > position_ticks) {
+			if (lengthTicks > position_ticks) {
 
 				// Finish position time
 				long long finish_time_us = std::round((loopTime_ms + lengthTime_ms + play_reporting.total_drag) * 1000);
@@ -1805,14 +1787,18 @@ public:
 	
 	void playPreroll() {
 		if (!prerollPins.empty()) {
-			loopMidiPins(prerollPins);
+			const uint32_t lengthTicks = clocking.getPrerollTicks();
+			const double lengthTime_ms = clocking.getPrerollTime_ms();
+			loopMidiPins(prerollPins, lengthTicks, lengthTime_ms);
 		}
 	}
 
 
 	void loopPlaylist(int loops) {
 
-		loopMidiPins(loopedPins, loops, true);
+		const uint32_t lengthTicks = clocking.getLengthTicks();
+		const double lengthTime_ms = clocking.getLengthTime_ms();
+		loopMidiPins(loopedPins, lengthTicks, lengthTime_ms, loops);
 
 		#ifdef DEBUGGING
 		debugging_now = std::chrono::high_resolution_clock::now();

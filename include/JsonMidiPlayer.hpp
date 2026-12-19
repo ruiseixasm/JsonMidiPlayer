@@ -1444,7 +1444,18 @@ public:
 
 	void prepareMidiPins() {
 
-		
+		if (!prerollPins.empty()) {
+
+			prerollPins.sort();	// Makes sure pins are sorted first
+
+			const auto max_position = prerollPins.back().getPositionTicks();
+
+			for (auto& pin : prerollPins) {
+				pin.setPositionTicks(max_position - pin.getPositionTicks());
+			}
+
+			sanitizePins(prerollPins);	// Already includes `sort()`
+		}
 
 		sanitizePins(loopedPins);
 

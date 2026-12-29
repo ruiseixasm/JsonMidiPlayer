@@ -26,32 +26,38 @@ class PlayerPin {
 protected:
     double time_ms = 0.0;   // Set afterwards based on the _position_beat
     uint32_t _ticks = 0;
+    const unsigned char priority;
     double delay_time_ms = 0.0;
 
 public:
     PlayerPin(double time_ms,
               uint32_t ticks,
-              double delay_time_ms)
+              double delay_time_ms,
+			  const unsigned char priority = 0xFF)
         : time_ms(time_ms),
           _ticks(ticks),
-          delay_time_ms(delay_time_ms)
+          delay_time_ms(delay_time_ms),
+          priority(priority)
     {}
 
 
-    PlayerPin(uint32_t ticks)
-        : _ticks(ticks)
+    PlayerPin(uint32_t ticks, const unsigned char priority = 0xFF)
+        : _ticks(ticks),
+		  priority(priority)
     {}
 
 
-    PlayerPin(double time_ms)
-        : time_ms(time_ms)
+    PlayerPin(double time_ms, const unsigned char priority = 0xFF)
+        : time_ms(time_ms),
+		  priority(priority)
     {}
 
 
 	PlayerPin(const PlayerPin& other)
 		: time_ms(other.time_ms),			// Copy the time_ms
 		_ticks(other._ticks),				// Copy the position ticks
-		delay_time_ms(other.delay_time_ms)	// Copy the delay_time_ms
+		delay_time_ms(other.delay_time_ms),	// Copy the delay_time_ms
+		priority(other.priority)            // Copy the priority
 	{ }
 
 
@@ -65,6 +71,11 @@ public:
     virtual uint32_t getPositionTicks() const {
 		return _ticks;
 	}
+
+
+    virtual unsigned char getPriority() const {
+        return this->priority;
+    }
 
 
     // Position ms
@@ -88,7 +99,9 @@ public:
 
     // Sorting
 	virtual bool operator<(const PlayerPin& pin) const {
-		return _ticks < pin._ticks;
+		if (_ticks != pin._ticks)
+			return _ticks < pin._ticks;
+		return priority < pin.priority;
 	}
 
     // Playback

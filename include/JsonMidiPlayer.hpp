@@ -99,6 +99,8 @@ class Player {
 	std::list<PlayerPin*> prerollPlayerPins;
 	std::list<PlayerPin*> clockedPlayerPins;
 
+    std::list<MidiPin> mtcMidiPins;
+
 
     #ifdef DEBUGGING
     std::chrono::steady_clock::time_point debugging_start;
@@ -772,7 +774,7 @@ public:
 				// =========================================================================
 
 				// Needs to be explicit concerning the `std::vector<uint8_t>`
-				clockedMidiPins.emplace_back(0.0, device,
+				mtcMidiPins.emplace_back(0.0, device,
 					std::vector<uint8_t>{ 0xF0, 0x7F, 0x7F, 0x01, 0x01, fullFrameHourByte, 0x00, 0x00, 0x00, 0xF7 },
 					clock_start_priority
 				);
@@ -847,14 +849,28 @@ public:
 					double triggerTimeMs = qfCount * ms_per_quarter_frame;
 
 					// HERE: Only 2 bytes are sent with an interval of 8.33ms
-					clockedMidiPins.emplace_back(triggerTimeMs, device, std::vector<uint8_t>{0xF1, dataByte}, clock_timing_priority);
+					mtcMidiPins.emplace_back(triggerTimeMs, device, std::vector<uint8_t>{0xF1, dataByte}, clock_timing_priority);
 					added_messages++;
 				}
 			}
-			if (added_messages > 0) {
+			if (!mtcMidiPins.empty()) {
 				play_reporting.total_generated += added_messages;
+
+				for (auto& pin : clockedTalkiePins)
+					clockedPlayerPins.push_back(&pin);
+
+				// Sorts pins by their actual position, not by pointer address
+				auto comparePins = [](const PlayerPin* a, const PlayerPin* b) {
+					if ((*a).getTime_ms() != (*b).getTime_ms())
+						return (*a).getTime_ms() < (*b).getTime_ms();
+					return (*a).getPriority() < (*b).getPriority();
+				};
+
+				// clockedPlayerPins->sort(comparePins);
+
+
 				// MTC message have NO ticks, must be sorted by time_ms
-				clockedMidiPins.sort([](const MidiPin& a, const MidiPin& b) {
+				mtcMidiPins.sort([](const MidiPin& a, const MidiPin& b) {
 					// For messages without tick set, like the MTC ones
 					if (a.getTime_ms() != b.getTime_ms()) {
 						return a.getTime_ms() < b.getTime_ms();

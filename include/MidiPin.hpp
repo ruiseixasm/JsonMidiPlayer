@@ -26,7 +26,6 @@ https://github.com/ruiseixasm/JsonMidiPlayer
 class MidiPin : public PlayerPin {
 
 private:
-    const unsigned char priority;
     MidiDevice * const midi_device = nullptr;
     std::vector<unsigned char> midi_message;  // Replaces midi_message[3]
     // Auxiliary variable for the final loops playing!!
@@ -40,8 +39,7 @@ public:
     // Pin DEFAULT constructor, no arguments,
     // needed for emplace and insert of the std::unordered_map inside MidiDevice class !!
 	MidiPin()
-		: PlayerPin(0.0, 0, 0.0),
-		priority(0),
+		: PlayerPin(0.0, 0, 0.0, 0xFF),
 		midi_device(nullptr),
 		midi_message()
 	{}
@@ -50,20 +48,18 @@ public:
     // Pin constructor from position_beats (num, den)
     MidiPin(uint32_t num, uint32_t den, MidiDevice* midi_device,
         const std::vector<unsigned char>& json_midi_message, const unsigned char priority = 0xFF)
-            : PlayerPin(getTicksFromBeats(num, den)),
+            : PlayerPin(getTicksFromBeats(num, den), priority),
             midi_device(midi_device),
-            midi_message(json_midi_message),    // Directly initialize midi_message
-            priority(priority)
+            midi_message(json_midi_message)	// Directly initialize midi_message
         { }
 
 
     // Pin constructor from ticks
     MidiPin(uint32_t ticks, MidiDevice* midi_device,
         const std::vector<unsigned char>& json_midi_message, const unsigned char priority = 0xFF)
-            : PlayerPin(ticks),
+            : PlayerPin(ticks, priority),
             midi_device(midi_device),
-            midi_message(json_midi_message),    // Directly initialize midi_message
-            priority(priority)
+            midi_message(json_midi_message)	// Directly initialize midi_message
         { }
 
 
@@ -71,10 +67,9 @@ public:
     MidiPin(double time_ms, MidiDevice* midi_device,
         const std::vector<unsigned char>& json_midi_message, const unsigned char priority = 0xFF)
             : mtc_pin(true),	// If set by `time_ms`, then it is an MPC pin
-			PlayerPin(time_ms),
+			PlayerPin(time_ms, priority),
             midi_device(midi_device),
-            midi_message(json_midi_message),    // Directly initialize midi_message
-            priority(priority)
+            midi_message(json_midi_message)	// Directly initialize midi_message
         { }
 
 
@@ -84,7 +79,6 @@ public:
 		mtc_pin(other.mtc_pin),					  // Makes sure mtc_pin flag is preserved
 		midi_device(other.midi_device),             // Copy the pointer to the MidiDevice
 		midi_message(other.midi_message),           // Copy the midi_message vector
-		priority(other.priority),                   // Copy the priority
 		note_off_pin(other.note_off_pin),           // Copy the note off pin too
 		removed_note(other.removed_note)            // Tags the note pin as removed
 	{ }
@@ -139,11 +133,6 @@ public:
     }
 
 
-    unsigned char getPriority() const {
-        return this->priority;
-    }
-
-
     MidiDevice * const getDevice() const {
         return this->midi_device;
     }
@@ -173,15 +162,6 @@ public:
 
 
 public:
-	// For sorting
-	bool operator<(const MidiPin& pin) const {
-		if (_ticks != pin._ticks)
-			return _ticks < pin._ticks;
-
-		return priority < pin.priority;
-	}
-
-
     // Intended for Automation messages only
     bool operator == (const MidiPin &midi_pin) {
         // mapped by status byte, so, with the same action type for sure

@@ -36,7 +36,7 @@ public:
     // Pin DEFAULT constructor, no arguments,
     // needed for emplace and insert of the std::unordered_map inside TalkieDevice class !!
 	TalkiePin()
-		: PlayerPin(0.0, 0, 0.0),
+		: PlayerPin(0.0, 0, 0.0, 0xFF),
 		talkie_device(nullptr),
 		talkie_message()
 	{}
@@ -45,7 +45,7 @@ public:
     // Pin constructor from position_beats (num, den)
     TalkiePin(uint32_t num, uint32_t den, TalkieDevice* talkie_device,
         const std::vector<unsigned char>& json_talkie_message, const unsigned char priority = 0xFF)
-            : PlayerPin(getTicksFromBeats(num, den)),
+            : PlayerPin(getTicksFromBeats(num, den), priority),
             talkie_device(talkie_device),
             talkie_message(json_talkie_message)
         { }
@@ -54,7 +54,7 @@ public:
     // Pin constructor from ticks
     TalkiePin(uint32_t ticks, TalkieDevice* talkie_device,
         const std::vector<unsigned char>& json_talkie_message, const unsigned char priority = 0xFF)
-            : PlayerPin(ticks),
+            : PlayerPin(ticks, priority),
             talkie_device(talkie_device),
             talkie_message(json_talkie_message)
         { }
@@ -63,7 +63,7 @@ public:
     // Pin constructor from time_ms without ticks set
     TalkiePin(double time_ms, TalkieDevice* talkie_device,
         const std::vector<unsigned char>& json_talkie_message, const unsigned char priority = 0xFF)
-            : PlayerPin(time_ms),
+            : PlayerPin(time_ms, priority),
             talkie_device(talkie_device),
             talkie_message(json_talkie_message)
         { }

@@ -17,6 +17,8 @@ https://github.com/ruiseixasm/JsonMidiPlayer
 #define MIDI_JSON_PLAYER_HPP
 
 #include <MidiDevice.hpp>
+#include <MidiPin.hpp>
+#include <TempoClocking.hpp>
 
 
 #include <iostream>
@@ -30,7 +32,6 @@ https://github.com/ruiseixasm/JsonMidiPlayer
 #include <thread>               // Include for std::this_thread::sleep_for
 #include <chrono>               // Include for std::chrono::seconds
 #include <nlohmann/json.hpp>    // Include the JSON library
-#include <unordered_set>
 #include <memory>
 #include <iomanip>              // For std::fixed and std::setprecision
 
@@ -43,9 +44,6 @@ https://github.com/ruiseixasm/JsonMidiPlayer
     #include <time.h>
 #endif
 
-
-#include <MidiPin.hpp>
-#include <TempoClocking.hpp>
 
 
 // #define DEBUGGING true	// UNCOMMENT THIS LINE FOR DEBUGGING METRICS

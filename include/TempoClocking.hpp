@@ -20,6 +20,7 @@ https://github.com/ruiseixasm/JsonMidiPlayer
 #include <MidiDevice.hpp>
 #include <MidiPin.hpp>
 
+#include <unordered_set>
 
 
 inline unsigned char messagePriority(unsigned char message_action, unsigned char data_byte_1 = 0) {

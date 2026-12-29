@@ -456,8 +456,134 @@ public:
 		}
 		return 0;
 	}
-	
 
+
+	/// @brief Common to Midi and Talkie pins (`PlayerPin`)
+	/// @param prerollPlayerPins
+	/// @param clockedPlayerPins
+	/// @return
+	int applyTime_ms(std::list<PlayerPin*> *prerollPlayerPins, std::list<PlayerPin*> *clockedPlayerPins) {
+
+		if (_tempos.empty()) {
+			// In this scenario all the pins need to be removed or they will be triggered at the same time at 0 ms!
+			prerollPlayerPins->clear();
+			clockedPlayerPins->clear();
+			std::cerr << "[ERROR] No Tempos given (BPM)" << std::endl;
+			return 33;
+		}
+
+		_tempos.sort();    // Guarantees the tempos are sorted by ticks first
+
+		// Makes sure there is a `Tempo` at the origin (ticks == 0)
+		auto first_tempo_it = _tempos.begin();
+		uint32_t first_position_ticks = first_tempo_it->getPositionTicks();
+
+		if (first_position_ticks > 0) {
+			int16_t origin_bpm_10 = first_tempo_it->getBPM_10();
+			_tempos.emplace_front(origin_bpm_10, 0);
+		}
+
+		for (auto tempo_it = std::next(_tempos.begin()); tempo_it != _tempos.end(); ++tempo_it) {
+			auto previous_it = std::prev(tempo_it);
+			uint32_t previous_ticks = previous_it->getPositionTicks();
+			uint32_t tempo_ticks = tempo_it->getPositionTicks();
+
+			if (tempo_ticks > previous_ticks) {
+				if (tempo_it->getBPM_10() == previous_it->getBPM_10()) {
+					tempo_it->setTime_ms(
+						extrapolateAbsoluteTime_ms(*previous_it, tempo_ticks)
+					);
+				} else {
+					tempo_it->setTime_ms(
+						interpolateAbsoluteTime_ms(*previous_it, *tempo_it, tempo_ticks)
+					);
+				}
+			} else {
+				tempo_it->setTime_ms(previous_it->getTime_ms());
+			}
+		}
+
+		// Sorts pins by their actual position, not by pointer address
+		auto comparePins = [](const PlayerPin* a, const PlayerPin* b) {
+			return *a < *b;
+		};
+
+		if (!prerollPlayerPins->empty()) {
+
+			prerollPlayerPins->sort(comparePins);
+			auto first_tempo_it = _tempos.begin();
+
+			for (auto pin_it = prerollPlayerPins->begin(); pin_it != prerollPlayerPins->end(); ++pin_it) {
+
+				uint32_t pin_ticks = (*pin_it)->getPositionTicks();
+				double pin_time_ms = extrapolateAbsoluteTime_ms(*first_tempo_it, pin_ticks);
+				(*pin_it)->setTime_ms(pin_time_ms);
+			}
+
+			_preroll_length_time_ms = extrapolateAbsoluteTime_ms(*first_tempo_it, _preroll_length_ticks);
+		}
+
+		clockedPlayerPins->sort(comparePins);
+
+		// To be compatible with the `pickLeftTempo_it` method
+		std::list<Tempo>::const_iterator left_tempo_it = _tempos.begin();
+
+		// Adds the cumulative Time
+		uint32_t previous_pin_position_ticks = 0;
+		double pin_time_ms = 0.0;    // The tick 0 one is by definition at 0.0
+
+		for (auto pin_it = clockedPlayerPins->begin(); pin_it != clockedPlayerPins->end(); ++pin_it) {
+
+			// Pins above the length of the clocking are removed
+			uint32_t pin_ticks = (*pin_it)->getPositionTicks();
+
+			// Updates the pin_time_ms if needed
+			if (pin_ticks > previous_pin_position_ticks) {
+
+				// Picks the right left tempo
+				left_tempo_it = pickLeftTempo_it(left_tempo_it, pin_ticks);
+
+				if (std::next(left_tempo_it) == _tempos.end() ||
+					left_tempo_it->getBPM_10() == std::next(left_tempo_it)->getBPM_10()) {
+
+					pin_time_ms = extrapolateAbsoluteTime_ms(*left_tempo_it, pin_ticks);
+
+				} else {
+
+					pin_time_ms = interpolateAbsoluteTime_ms(*left_tempo_it, *std::next(left_tempo_it), pin_ticks);
+				}
+
+				previous_pin_position_ticks = pin_ticks;
+			}
+
+			(*pin_it)->setTime_ms(pin_time_ms);
+		}
+
+		// Sets the Clocking length time_ms
+		if (_clocked_length_ticks <= previous_pin_position_ticks) {
+
+			_clocked_length_time_ms = pin_time_ms;
+
+		} else if (_clocked_length_ticks > 0) {
+
+			// Picks the right left tempo
+			left_tempo_it = pickLeftTempo_it(left_tempo_it, _clocked_length_ticks);
+
+			if (std::next(left_tempo_it) == _tempos.end() ||
+				left_tempo_it->getBPM_10() == std::next(left_tempo_it)->getBPM_10()) {
+
+				_clocked_length_time_ms = extrapolateAbsoluteTime_ms(*left_tempo_it, _clocked_length_ticks);
+
+			} else {
+
+				_clocked_length_time_ms = interpolateAbsoluteTime_ms(*left_tempo_it, *std::next(left_tempo_it), _clocked_length_ticks);
+			}
+		}
+
+		return 0;
+	}
+
+	
 	// beats_per_second	= (1 / 60) * BPM
 	// seconds_per_ms   = 1,000
 	// ticks_per_beat   = 960

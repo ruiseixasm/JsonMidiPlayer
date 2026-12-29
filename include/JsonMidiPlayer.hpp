@@ -731,7 +731,7 @@ public:
 
 		#else
 
-		return clocking.applyTime_ms(&prerollMidiPins, &clockedMidiPins);
+		return clocking.applyTime_ms(&prerollMidiPins, &clockedMidiPins) + clocking.applyTime_ms(&prerollPlayerPins, &clockedPlayerPins);
 
 		#endif
 	}

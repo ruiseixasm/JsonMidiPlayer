@@ -35,8 +35,7 @@ private:
     double delay_time_ms = 0.0;
 
 	// Links to the respective Note Off and note status as removed or not
-	TalkiePin* note_off_pin = nullptr;
-	bool removed_note = false;
+	TalkiePin* toggle_off_pin = nullptr;
 
 public:
     // Pin DEFAULT constructor, no arguments,
@@ -91,8 +90,7 @@ public:
           talkie_message(other.talkie_message),           // Copy the talkie_message vector
           priority(other.priority),                   // Copy the priority
           delay_time_ms(other.delay_time_ms),         // Copy the delay_time_ms
-          note_off_pin(other.note_off_pin),           // Copy the note off pin too
-          removed_note(other.removed_note)            // Tags the note pin as removed
+          toggle_off_pin(other.toggle_off_pin)           // Copy the note off pin too
     { }
 
 
@@ -144,23 +142,6 @@ public:
     }
 
 
-    void setStatusByte(unsigned char status_byte) {
-        this->talkie_message[0] = status_byte;
-    }
-
-    unsigned char getStatusByte() const {
-        return this->talkie_message[0];
-    }
-
-
-    void setDataByte(int nth_byte, unsigned char data_byte) {
-        this->talkie_message[nth_byte] = data_byte;
-    }
-
-    unsigned char getDataByte(int nth_byte = 1) const {
-        return this->talkie_message[nth_byte];
-    }
-
 
     unsigned char getChannel() const {
         return this->talkie_message[0] & 0x0F;
@@ -182,26 +163,10 @@ public:
     }
 
 	
-	void setNoteOffPin(TalkiePin* note_off_pin) {
-		if (this->note_off_pin == nullptr) {
-			this->note_off_pin = note_off_pin;
+	void setNoteOffPin(TalkiePin* toggle_off_pin) {
+		if (this->toggle_off_pin == nullptr) {
+			this->toggle_off_pin = toggle_off_pin;
 		}
-	}
-
-	TalkiePin* getNoteOffPin() {
-		return note_off_pin;
-	}
-
-
-	void removeNote() {
-		removed_note = true;
-		if (note_off_pin != nullptr) {
-			note_off_pin->removed_note = true;
-		}
-	}
-
-	bool noteRemoved() const {
-		return removed_note;
 	}
 
 
@@ -212,22 +177,6 @@ public:
 		return priority < mp.priority;
 	}
 
-
-    // Intended for Automation messages only
-    bool operator == (const TalkiePin &midi_pin) {
-        // mapped by status byte, so, with the same action type for sure
-        switch (this->getAction()) {
-            case action_control_change:
-            case action_key_pressure:
-                return this->getDataByte(2) == midi_pin.getDataByte(2);		// Value or Pressure
-            case action_pitch_bend:
-                return this->getDataByte(1) == midi_pin.getDataByte(1) ||
-                        this->getDataByte(2) == midi_pin.getDataByte(2);	// LSB and MSB
-            case action_channel_pressure:
-                return this->getDataByte(1) == midi_pin.getDataByte(1);		// Pressure
-        }
-        return false;
-    }
 };
 
 

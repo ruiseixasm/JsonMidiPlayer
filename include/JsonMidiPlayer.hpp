@@ -164,7 +164,7 @@ public:
 
 	int loadJsonContent(const char* json_str, int bpm, bool verbose) {
 
-        if (verbose) std::cout << "Devices connected:" << std::endl;;
+        if (verbose) std::cout << "Devices connected:" << std::endl;
 
         data_processing_start = std::chrono::steady_clock::now();
 
@@ -909,15 +909,19 @@ public:
 
 	void printPlayingTime(int loops, bool verbose) {
 		if (verbose) {
-			double prerollLengthTime_ms = clocking.getPrerollLengthTime_ms();
-			double clockedLengthTime_ms = clocking.getClockedLengthTime_ms();
-			size_t duration_time_sec = std::round((prerollLengthTime_ms + clockedLengthTime_ms) * loops / 1000);
-			if (loops == 1) {
-				std::cout << "The playlist will now be played in 1 loop for "
-				<< duration_time_sec / 60 << " minutes and " << duration_time_sec % 60 << " seconds..." << std::endl;
+			if (prerollPlayerPins.empty() && clockedPlayerPins.empty()) {
+				std::cout << "The playlist will NOT be played due to no resultant pins." << std::endl;
 			} else {
-				std::cout << "The playlist will now be played in " << loops << " loops for "
-				<< duration_time_sec / 60 << " minutes and " << duration_time_sec % 60 << " seconds..." << std::endl;
+				double prerollLengthTime_ms = clocking.getPrerollLengthTime_ms();
+				double clockedLengthTime_ms = clocking.getClockedLengthTime_ms();
+				size_t duration_time_sec = std::round((prerollLengthTime_ms + clockedLengthTime_ms) * loops / 1000);
+				if (loops == 1) {
+					std::cout << "The playlist will now be played in 1 loop for "
+					<< duration_time_sec / 60 << " minutes and " << duration_time_sec % 60 << " seconds..." << std::endl;
+				} else {
+					std::cout << "The playlist will now be played in " << loops << " loops for "
+					<< duration_time_sec / 60 << " minutes and " << duration_time_sec % 60 << " seconds..." << std::endl;
+				}
 			}
 		}
 	}
@@ -1014,28 +1018,31 @@ public:
 	
 	void loopPlaylist(int loops) {
 
-		const uint32_t prerollLengthTicks = clocking.getPrerollLengthTicks();
-		const double prerollLengthTime_ms = clocking.getPrerollLengthTime_ms();
-		
-		const uint32_t clockedLengthTicks = clocking.getClockedLengthTicks();
-		const double clockedLengthTime_ms = clocking.getClockedLengthTime_ms();
+		if (!prerollPlayerPins.empty() || !clockedPlayerPins.empty()) {
 
-		const double fullLengthTime_ms = prerollLengthTime_ms + clockedLengthTime_ms;
-		
-		const std::chrono::steady_clock::time_point chrono_start = std::chrono::steady_clock::now();
+			const uint32_t prerollLengthTicks = clocking.getPrerollLengthTicks();
+			const double prerollLengthTime_ms = clocking.getPrerollLengthTime_ms();
+			
+			const uint32_t clockedLengthTicks = clocking.getClockedLengthTicks();
+			const double clockedLengthTime_ms = clocking.getClockedLengthTime_ms();
 
-		for (int loop_i = 0; loop_i < loops; ++loop_i) {
+			const double fullLengthTime_ms = prerollLengthTime_ms + clockedLengthTime_ms;
+			
+			const std::chrono::steady_clock::time_point chrono_start = std::chrono::steady_clock::now();
 
-			if (prerollLengthTicks > 0) {
-				double position_time_ms = fullLengthTime_ms * loop_i;
-				playPins(prerollPlayerPins, prerollLengthTicks, prerollLengthTime_ms, chrono_start, position_time_ms);
+			for (int loop_i = 0; loop_i < loops; ++loop_i) {
 
-				position_time_ms += prerollLengthTime_ms;
-				playPins(clockedPlayerPins, clockedLengthTicks, clockedLengthTime_ms, chrono_start, position_time_ms);
+				if (prerollLengthTicks > 0) {
+					double position_time_ms = fullLengthTime_ms * loop_i;
+					playPins(prerollPlayerPins, prerollLengthTicks, prerollLengthTime_ms, chrono_start, position_time_ms);
 
-			} else {
-				double position_time_ms = clockedLengthTime_ms * loop_i;
-				playPins(clockedPlayerPins, clockedLengthTicks, clockedLengthTime_ms, chrono_start, position_time_ms);
+					position_time_ms += prerollLengthTime_ms;
+					playPins(clockedPlayerPins, clockedLengthTicks, clockedLengthTime_ms, chrono_start, position_time_ms);
+
+				} else {
+					double position_time_ms = clockedLengthTime_ms * loop_i;
+					playPins(clockedPlayerPins, clockedLengthTicks, clockedLengthTime_ms, chrono_start, position_time_ms);
+				}
 			}
 		}
 	}

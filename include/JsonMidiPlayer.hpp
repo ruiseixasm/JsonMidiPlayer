@@ -51,7 +51,7 @@ https://github.com/ruiseixasm/JsonMidiPlayer
 // #define DEBUGGING true	// UNCOMMENT THIS LINE FOR DEBUGGING METRICS
 #define FILE_TYPE "Json Midi Player"
 #define FILE_URL  "https://github.com/ruiseixasm/JsonMidiPlayer"
-#define VERSION   "8.5.1"
+#define VERSION   "8.6.0"
 #define DRAG_DURATION_MS (1000.0/((120/60)*24))
 
 

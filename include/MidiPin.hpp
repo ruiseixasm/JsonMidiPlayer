@@ -23,17 +23,14 @@ https://github.com/ruiseixasm/JsonMidiPlayer
 
 
 
-class MidiPin {
+class MidiPin : public PlayerPin {
 
 private:
-	bool mtc_pin = false;	// By default it isn't an MPC pin (without a tick)
-    double time_ms = 0.0;   // Set afterwards based on the _position_beat
-    uint32_t _ticks = 0;
     const unsigned char priority;
     MidiDevice * const midi_device = nullptr;
     std::vector<unsigned char> midi_message;  // Replaces midi_message[3]
     // Auxiliary variable for the final loops playing!!
-    double delay_time_ms = 0.0;
+	bool mtc_pin = false;	// By default it isn't an MPC pin (without a tick)
 
 	// Links to the respective Note Off and note status as removed or not
 	MidiPin* note_off_pin = nullptr;
@@ -42,20 +39,18 @@ private:
 public:
     // Pin DEFAULT constructor, no arguments,
     // needed for emplace and insert of the std::unordered_map inside MidiDevice class !!
-    MidiPin()
-        : time_ms(0.0),                 // Default to 0.0
-        _ticks(0),                    	// Default to 0
-        priority(0),                    // Default to 0
-        midi_device(nullptr),           // Default to nullptr
-        midi_message(),                 // Default to an empty vector
-        delay_time_ms(0.0)             // Default to 0.0
-    { }
+	MidiPin()
+		: PlayerPin(0.0, 0, 0.0),
+		priority(0),
+		midi_device(nullptr),
+		midi_message()
+	{}
 
 
     // Pin constructor from position_beats (num, den)
     MidiPin(uint32_t num, uint32_t den, MidiDevice* midi_device,
         const std::vector<unsigned char>& json_midi_message, const unsigned char priority = 0xFF)
-            : _ticks(getTicksFromBeats(num, den)),
+            : PlayerPin(getTicksFromBeats(num, den)),
             midi_device(midi_device),
             midi_message(json_midi_message),    // Directly initialize midi_message
             priority(priority)
@@ -65,7 +60,7 @@ public:
     // Pin constructor from ticks
     MidiPin(uint32_t ticks, MidiDevice* midi_device,
         const std::vector<unsigned char>& json_midi_message, const unsigned char priority = 0xFF)
-            : _ticks(ticks),
+            : PlayerPin(ticks),
             midi_device(midi_device),
             midi_message(json_midi_message),    // Directly initialize midi_message
             priority(priority)
@@ -76,7 +71,7 @@ public:
     MidiPin(double time_ms, MidiDevice* midi_device,
         const std::vector<unsigned char>& json_midi_message, const unsigned char priority = 0xFF)
             : mtc_pin(true),	// If set by `time_ms`, then it is an MPC pin
-			time_ms(time_ms),
+			PlayerPin(time_ms),
             midi_device(midi_device),
             midi_message(json_midi_message),    // Directly initialize midi_message
             priority(priority)
@@ -84,17 +79,15 @@ public:
 
 
     // Pin copy constructor
-    MidiPin(const MidiPin& other)
-        : mtc_pin(other.mtc_pin),					  // Makes sure mtc_pin flag is preserved
-		  time_ms(other.time_ms),                     // Copy the time_ms
-          _ticks(other._ticks),       				  // Copy the position ticks
-          midi_device(other.midi_device),             // Copy the pointer to the MidiDevice
-          midi_message(other.midi_message),           // Copy the midi_message vector
-          priority(other.priority),                   // Copy the priority
-          delay_time_ms(other.delay_time_ms),         // Copy the delay_time_ms
-          note_off_pin(other.note_off_pin),           // Copy the note off pin too
-          removed_note(other.removed_note)            // Tags the note pin as removed
-    { }
+	MidiPin(const MidiPin& other)
+		: PlayerPin(other),
+		mtc_pin(other.mtc_pin),					  // Makes sure mtc_pin flag is preserved
+		midi_device(other.midi_device),             // Copy the pointer to the MidiDevice
+		midi_message(other.midi_message),           // Copy the midi_message vector
+		priority(other.priority),                   // Copy the priority
+		note_off_pin(other.note_off_pin),           // Copy the note off pin too
+		removed_note(other.removed_note)            // Tags the note pin as removed
+	{ }
 
 
 	bool isAnMtcPin() const {
@@ -207,10 +200,12 @@ public:
 
 
 public:
-	// For the sorting
-    bool operator< (const MidiPin& mp) const {
-		if (_ticks != mp._ticks) { return _ticks < mp._ticks; }
-		return priority < mp.priority;
+	// For sorting
+	bool operator<(const MidiPin& pin) const {
+		if (_ticks != pin._ticks)
+			return _ticks < pin._ticks;
+
+		return priority < pin.priority;
 	}
 
 

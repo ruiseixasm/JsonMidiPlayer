@@ -20,9 +20,45 @@ https://github.com/ruiseixasm/JsonMidiPlayer
 
 class PlayerPin {
 
+protected:
+    double time_ms = 0.0;   // Set afterwards based on the _position_beat
+    uint32_t _ticks = 0;
+    double delay_time_ms = 0.0;
 
 public:
+    PlayerPin(double time_ms,
+              uint32_t ticks,
+              double delay_time_ms)
+        : time_ms(time_ms),
+          _ticks(ticks),
+          delay_time_ms(delay_time_ms)
+    {}
+
+
+    PlayerPin(uint32_t ticks)
+        : _ticks(ticks)
+    {}
+
+
+    PlayerPin(double time_ms)
+        : time_ms(time_ms)
+    {}
+
+
+	PlayerPin(const PlayerPin& other)
+		: time_ms(other.time_ms),			// Copy the time_ms
+		_ticks(other._ticks),				// Copy the position ticks
+		delay_time_ms(other.delay_time_ms)	// Copy the delay_time_ms
+	{ }
+
+
     virtual ~PlayerPin() = default;
+
+	
+    virtual uint32_t getPositionTicks() const {
+		return _ticks;
+	}
+
 
     // Position
     virtual void setTime_ms(double time_milliseconds) = 0;
@@ -35,11 +71,11 @@ public:
     virtual void addDelayTime(double delay_time_ms) = 0;
     virtual double getDelayTime() const = 0;
 
-    // Priority
-    virtual unsigned char getPriority() const = 0;
 
     // Sorting
-    virtual bool operator<(const PlayerPin& pin) const = 0;
+	virtual bool operator<(const PlayerPin& pin) const {
+		return _ticks < pin._ticks;
+	}
 
 };
 

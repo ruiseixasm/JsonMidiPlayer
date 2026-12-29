@@ -19,7 +19,7 @@ https://github.com/ruiseixasm/JsonMidiPlayer
 
 #include "JsonMidiPlayer_constants.hpp"
 #include "MidiDevice.hpp"
-
+#include "PlayerPin.hpp"
 
 
 

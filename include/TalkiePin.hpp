@@ -19,6 +19,7 @@ https://github.com/ruiseixasm/JsonMidiPlayer
 
 #include "JsonMidiPlayer_constants.hpp"
 #include "TalkieDevice.hpp"
+#include "PlayerPin.hpp"
 
 
 

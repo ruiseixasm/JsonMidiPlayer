@@ -90,8 +90,11 @@ class Player {
 
 	Clocking clocking;
     std::vector<MidiDevice> existing_midi_devices;
-    std::list<MidiPin> prerollPins;
-    std::list<MidiPin> clockedPins;
+    std::list<MidiPin> prerollMidiPins;
+    std::list<MidiPin> clockedMidiPins;
+    std::list<TalkiePin> prerollTalkiePins;
+    std::list<TalkiePin> clockedTalkiePins;
+	std::list<PlayerPin*> playerPins;
 
 
     #ifdef DEBUGGING
@@ -345,12 +348,12 @@ public:
 								continue;
 							}
 
-							auto* midiPins = &clockedPins;
+							auto* midiPins = &clockedMidiPins;
 
 							if (message_action == action_note_off && last_midi_pins != nullptr) {
 								// Note Off always comes next to Note On in the playlist (in sequence)
 								midiPins = last_midi_pins;
-								if (midiPins == &prerollPins) {
+								if (midiPins == &prerollMidiPins) {
 									if (position_beats_num > 0) {
 										position_beats_num = 0;
 									} else {
@@ -362,7 +365,7 @@ public:
 								if (position_beats_num == INT32_MIN) {
 									continue;
 								}
-								midiPins = &prerollPins;
+								midiPins = &prerollMidiPins;
 								position_beats_num = -position_beats_num;
 							}
 							last_midi_pins = midiPins;
@@ -504,7 +507,7 @@ private:
 
 	void sanitizePins(std::list<MidiPin>& midiPins) {
 
-		clockedPins.sort();	// Makes sure pins are sorted first
+		clockedMidiPins.sort();	// Makes sure pins are sorted first
 
 		// remove redundant pins
 		for (auto pin_it = midiPins.begin(); pin_it != midiPins.end(); ) {
@@ -663,25 +666,25 @@ public:
 
 	void prepareMidiPins() {
 
-		if (!prerollPins.empty()) {
+		if (!prerollMidiPins.empty()) {
 
-			prerollPins.sort();	// Makes sure pins are sorted first
+			prerollMidiPins.sort();	// Makes sure pins are sorted first
 
-			const uint32_t max_position = prerollPins.back().getPositionTicks();
+			const uint32_t max_position = prerollMidiPins.back().getPositionTicks();
 			clocking.setPrerollLengthTicks(max_position);
 
-			for (auto& pin : prerollPins) {
+			for (auto& pin : prerollMidiPins) {
 				pin.setPositionTicks(max_position - pin.getPositionTicks());
 			}
 
-			sanitizePins(prerollPins);	// Already includes `sort()`
+			sanitizePins(prerollMidiPins);	// Already includes `sort()`
 			
 			for (auto& single_midi_device : existing_midi_devices) {
 				single_midi_device.clearLastPins();
 			}
 		}
 
-		sanitizePins(clockedPins);
+		sanitizePins(clockedMidiPins);
 
 		#ifdef DEBUGGING
 		debugging_now = std::chrono::steady_clock::now();
@@ -695,15 +698,24 @@ public:
 
 
 	void addClockingTransportPins(bool rec_transport = false) {
-		play_reporting.total_generated += clocking.addClockAndTransportMessagesToPlay(&clockedPins, rec_transport);
+		play_reporting.total_generated += clocking.addClockAndTransportMessagesToPlay(&clockedMidiPins, rec_transport);
 	}
 
 
 	int applyTime_ms() {
 
+		// std::list<PlayerPin*> playerPins;
+		// std::list<PlayerPin*> playerPins;
+
+		// for (auto& pin : prerollMidiPins)
+		// 	playerPins.push_back(&pin);
+
+		// for (auto& pin : clockedMidiPins)
+		// 	playerPins.push_back(&pin);
+
 		#ifdef DEBUGGING
 
-		int error = clocking.applyTime_ms(&prerollPins, &clockedPins);
+		int error = clocking.applyTime_ms(&prerollMidiPins, &clockedMidiPins);
 		debugging_now = std::chrono::steady_clock::now();
 		auto completion_time = std::chrono::duration_cast<std::chrono::microseconds>(debugging_now - debugging_last);
 		long long completion_time_us = completion_time.count();
@@ -713,7 +725,7 @@ public:
 
 		#else
 
-		return clocking.applyTime_ms(&prerollPins, &clockedPins);
+		return clocking.applyTime_ms(&prerollMidiPins, &clockedMidiPins);
 
 		#endif
 	}
@@ -754,7 +766,7 @@ public:
 				// =========================================================================
 
 				// Needs to be explicit concerning the `std::vector<uint8_t>`
-				clockedPins.emplace_back(0.0, device,
+				clockedMidiPins.emplace_back(0.0, device,
 					std::vector<uint8_t>{ 0xF0, 0x7F, 0x7F, 0x01, 0x01, fullFrameHourByte, 0x00, 0x00, 0x00, 0xF7 },
 					clock_start_priority
 				);
@@ -829,14 +841,14 @@ public:
 					double triggerTimeMs = qfCount * ms_per_quarter_frame;
 
 					// HERE: Only 2 bytes are sent with an interval of 8.33ms
-					clockedPins.emplace_back(triggerTimeMs, device, std::vector<uint8_t>{0xF1, dataByte}, clock_timing_priority);
+					clockedMidiPins.emplace_back(triggerTimeMs, device, std::vector<uint8_t>{0xF1, dataByte}, clock_timing_priority);
 					added_messages++;
 				}
 			}
 			if (added_messages > 0) {
 				play_reporting.total_generated += added_messages;
 				// MTC message have NO ticks, must be sorted by time_ms
-				clockedPins.sort([](const MidiPin& a, const MidiPin& b) {
+				clockedMidiPins.sort([](const MidiPin& a, const MidiPin& b) {
 					// For messages without tick set, like the MTC ones
 					if (a.getTime_ms() != b.getTime_ms()) {
 						return a.getTime_ms() < b.getTime_ms();
@@ -867,7 +879,7 @@ public:
 			std::cout << "\tTotal incorrect Midi Messages (excluded): " << std::setw(10) << play_reporting.total_incorrect << std::endl;
 			std::cout << "\tTotal redundant Midi Messages (excluded): " << std::setw(10) << play_reporting.total_redundant << std::endl;
 			std::cout << "\tTotal generated Midi Messages (included): " << std::setw(10) << play_reporting.total_generated << std::endl;
-			std::cout << "\tTotal resultant Midi Messages (included): " << std::setw(10) << clockedPins.size() << std::endl;
+			std::cout << "\tTotal resultant Midi Messages (included): " << std::setw(10) << clockedMidiPins.size() << std::endl;
 		}
 	}
 
@@ -979,14 +991,14 @@ public:
 
 			if (prerollLengthTicks > 0) {
 				double position_time_ms = fullLengthTime_ms * loop_i;
-				playMidiPins(prerollPins, prerollLengthTicks, prerollLengthTime_ms, chrono_start, position_time_ms);
+				playMidiPins(prerollMidiPins, prerollLengthTicks, prerollLengthTime_ms, chrono_start, position_time_ms);
 
 				position_time_ms += prerollLengthTime_ms;
-				playMidiPins(clockedPins, clockedLengthTicks, clockedLengthTime_ms, chrono_start, position_time_ms);
+				playMidiPins(clockedMidiPins, clockedLengthTicks, clockedLengthTime_ms, chrono_start, position_time_ms);
 
 			} else {
 				double position_time_ms = clockedLengthTime_ms * loop_i;
-				playMidiPins(clockedPins, clockedLengthTicks, clockedLengthTime_ms, chrono_start, position_time_ms);
+				playMidiPins(clockedMidiPins, clockedLengthTicks, clockedLengthTime_ms, chrono_start, position_time_ms);
 			}
 		}
 	}
@@ -996,9 +1008,9 @@ public:
 
 		if (verbose) {
 
-			if (!clockedPins.empty()) {	// Avoids division by 0 with `clockedPins.size() == 0`
+			if (!clockedMidiPins.empty()) {	// Avoids division by 0 with `clockedMidiPins.size() == 0`
 
-				for (auto &midi_pin : clockedPins) {
+				for (auto &midi_pin : clockedMidiPins) {
 					auto delay_time_ms = midi_pin.getDelayTime();
 					play_reporting.total_delay += delay_time_ms;
 					if (delay_time_ms > play_reporting.maximum_delay) {
@@ -1007,9 +1019,9 @@ public:
 				}
 
 				play_reporting.minimum_delay = play_reporting.maximum_delay;
-				play_reporting.average_delay = play_reporting.total_delay / clockedPins.size();
+				play_reporting.average_delay = play_reporting.total_delay / clockedMidiPins.size();
 
-				for (auto &midi_pin : clockedPins) {
+				for (auto &midi_pin : clockedMidiPins) {
 					auto delay_time_ms = midi_pin.getDelayTime();
 					if (delay_time_ms < play_reporting.minimum_delay) {
 						play_reporting.minimum_delay = delay_time_ms;
@@ -1017,7 +1029,7 @@ public:
 					play_reporting.sd_delay += std::pow(delay_time_ms - play_reporting.average_delay, 2);
 				}
 
-				play_reporting.sd_delay /= clockedPins.size();
+				play_reporting.sd_delay /= clockedMidiPins.size();
 				play_reporting.sd_delay = std::sqrt(play_reporting.sd_delay);
 			}
 

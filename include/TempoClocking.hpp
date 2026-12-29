@@ -266,7 +266,11 @@ public:
 	}
 
 
-	size_t addClockAndTransportMessagesToPlay(std::list<MidiPin> *clockedPins, bool rec_transport = false) const {
+	/// @brief Exclusive for MidiPin
+	/// @param clockedMidiPins 
+	/// @param rec_transport 
+	/// @return 
+	size_t addClockAndTransportMessagesToPlay(std::list<MidiPin> *clockedMidiPins, bool rec_transport = false) const {
 		size_t added_messages = 0;
 		// _clocked_length_ticks is a multiple of TICKS_PER_CLOCK, beats multiples
 		const size_t total_clock_pins = _clocked_length_ticks / TICKS_PER_CLOCK;
@@ -280,20 +284,20 @@ public:
 			// Clocked Devices
 			for (const auto& device : _clocked_devices) {
 				// New Start clock message with High Priority 3.2 (Let's messages like Program Change go first)
-				clockedPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * 0), device,
+				clockedMidiPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * 0), device,
 					std::vector<uint8_t>{ system_clock_start }, clock_start_priority);
 
 				for (size_t pin_i = 1; pin_i < total_clock_pins; pin_i++) {
 					// New clock message with High Priority 3.3 (Let's messages like Program Change go first)
-					clockedPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * pin_i), device,
+					clockedMidiPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * pin_i), device,
 						std::vector<uint8_t>{ system_timing_clock }, clock_timing_priority);
 					added_messages++;
 				}
 				// New Stop clock message with Lowest priority 11.2
-				clockedPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * total_clock_pins), device,
+				clockedMidiPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * total_clock_pins), device,
 					std::vector<uint8_t>{ system_clock_stop }, clock_stop_priority);
 				// New Stop clock message with Lowest priority 11.3
-				clockedPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * total_clock_pins), device,
+				clockedMidiPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * total_clock_pins), device,
 					std::vector<uint8_t>{ system_song_pointer, 0, 0 }, song_pointer_priority);
 				added_messages += 3;	// for Start, Stop and Pointer messages
 			}
@@ -310,19 +314,19 @@ public:
 			for (const auto& device : _transport_devices) {
 				if (rec_transport) {
 					// MMC - Rec - New Start MMC message with High Priority 3.0 (Let's messages like Program Change go first)
-					clockedPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * 0), device, cc_rec_button_down, clock_start_priority - 1);
-					clockedPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * 0), device, cc_rec_button_up, clock_start_priority - 1);
+					clockedMidiPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * 0), device, cc_rec_button_down, clock_start_priority - 1);
+					clockedMidiPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * 0), device, cc_rec_button_up, clock_start_priority - 1);
 				} else {
 					// MMC - Play - New Start MMC message with High Priority 3.0 (Let's messages like Program Change go first)
-					clockedPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * 0), device, cc_play_button_down, clock_start_priority - 1);
-					clockedPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * 0), device, cc_play_button_up, clock_start_priority - 1);
+					clockedMidiPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * 0), device, cc_play_button_down, clock_start_priority - 1);
+					clockedMidiPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * 0), device, cc_play_button_up, clock_start_priority - 1);
 				}
 				// MMC - Stop - New Stop MMC message with Lowest priority 11.4
-				clockedPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * total_clock_pins), device, cc_stop_button_down);
-				clockedPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * total_clock_pins), device, cc_stop_button_up);
+				clockedMidiPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * total_clock_pins), device, cc_stop_button_down);
+				clockedMidiPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * total_clock_pins), device, cc_stop_button_up);
 				// MMC - Rewind - New Reposition MMC message with Lowest priority 11.5
-				clockedPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * total_clock_pins), device, cc_rewind_button_down);
-				clockedPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * total_clock_pins), device, cc_rewind_button_up);
+				clockedMidiPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * total_clock_pins), device, cc_rewind_button_down);
+				clockedMidiPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * total_clock_pins), device, cc_rewind_button_up);
 				added_messages += 3 * 2;
 			}
 			
@@ -330,20 +334,20 @@ public:
 			for (const auto& device : _mmc_devices) {
 				if (rec_transport) {
 					// MMC - Rec - New Start MMC message with High Priority 3.0 (Let's messages like Program Change go first)
-					clockedPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * 0), device,
+					clockedMidiPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * 0), device,
 						std::vector<uint8_t>{ system_sysex_start, 0x7F, 0x7F, 0x06, 0x06, system_sysex_end },
 						clock_start_priority - 1);
 				} else {
 					// MMC - Play - New Start MMC message with High Priority 3.0 (Let's messages like Program Change go first)
-					clockedPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * 0), device,
+					clockedMidiPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * 0), device,
 						std::vector<uint8_t>{ system_sysex_start, 0x7F, 0x7F, 0x06, 0x02, system_sysex_end },
 						clock_start_priority - 1);
 				}
 				// MMC - Stop - New Stop MMC message with Lowest priority 11.4
-				clockedPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * total_clock_pins), device,
+				clockedMidiPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * total_clock_pins), device,
 					std::vector<uint8_t>{ system_sysex_start, 0x7F, 0x7F, 0x06, 0x01, system_sysex_end });
 				// MMC - Rewind - New Reposition MMC message with Lowest priority 11.5
-				clockedPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * total_clock_pins), device,
+				clockedMidiPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * total_clock_pins), device,
 					std::vector<uint8_t>{ system_sysex_start, 0x7F, 0x7F, 0x06, 0x05, system_sysex_end });
 				added_messages += 3;
 			}
@@ -352,10 +356,16 @@ public:
 	}
 
 
-	int applyTime_ms(std::list<MidiPin> *prerollPins, std::list<MidiPin> *clockedPins) {
+
+	/// @brief Common to Midi and Talkie pins (`PlayerPin`)
+	/// @param prerollMidiPins 
+	/// @param clockedMidiPins 
+	/// @return 
+	int applyTime_ms(std::list<MidiPin> *prerollMidiPins, std::list<MidiPin> *clockedMidiPins) {
     	if (_tempos.empty()) {
 			// In this scenario all the pins ned to be removed or they will be triggered at the same time at 0 ms !
-    		clockedPins->clear();
+			prerollMidiPins->clear();
+    		clockedMidiPins->clear();
 			std::cerr << "[ERROR] No Tempos given (BPM)" << std::endl;
 			return 33;
 		}
@@ -392,12 +402,12 @@ public:
 		}
 
 
-		if (!prerollPins->empty()) {
+		if (!prerollMidiPins->empty()) {
 
-			prerollPins->sort();	// Makes sure the pins are sorted first
+			prerollMidiPins->sort();	// Makes sure the pins are sorted first
 			auto first_tempo_it = _tempos.begin();
 
-			for (auto pin_it = prerollPins->begin(); pin_it != prerollPins->end(); ++pin_it) {
+			for (auto pin_it = prerollMidiPins->begin(); pin_it != prerollMidiPins->end(); ++pin_it) {
 
 				uint32_t pin_ticks = pin_it->getPositionTicks();
 				double pin_time_ms = extrapolateAbsoluteTime_ms(*first_tempo_it, pin_ticks);
@@ -407,14 +417,14 @@ public:
 		}
 
 
-		clockedPins->sort();	// Makes sure the pins are sorted first
+		clockedMidiPins->sort();	// Makes sure the pins are sorted first
 
 		// To be compatible with the `pickLeftTempo_it` method
 		std::list<Tempo>::const_iterator left_tempo_it = _tempos.begin();
 		// Adds the cumulative Time
 		uint32_t previous_pin_position_ticks = 0;
 		double pin_time_ms = 0.0;	// The tick 0 one is by definition at 0.0
-		for (auto pin_it = clockedPins->begin(); pin_it != clockedPins->end(); ++pin_it) {
+		for (auto pin_it = clockedMidiPins->begin(); pin_it != clockedMidiPins->end(); ++pin_it) {
 
 			// Pins above the length of the clocking are removed
 			uint32_t pin_ticks = pin_it->getPositionTicks();

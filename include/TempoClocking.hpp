@@ -208,7 +208,8 @@ public:
 
 
 	void setPrerollLengthTicks(uint32_t preroll_length_ticks) {
-		_preroll_length_ticks = preroll_length_ticks;
+		if (preroll_length_ticks > _preroll_length_ticks)
+			_preroll_length_ticks = preroll_length_ticks;
 	}
 
 

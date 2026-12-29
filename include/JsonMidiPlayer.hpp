@@ -669,7 +669,7 @@ private:
 
 public:
 
-	void prepareMidiPins() {
+	void preparePins() {
 
 		if (!prerollMidiPins.empty()) {
 
@@ -690,6 +690,18 @@ public:
 		}
 
 		sanitizePins(clockedMidiPins);
+
+		if (!prerollTalkiePins.empty()) {
+
+			prerollTalkiePins.sort();	// Makes sure pins are sorted first
+
+			const uint32_t max_position = prerollTalkiePins.back().getPositionTicks();
+			clocking.setPrerollLengthTicks(max_position);
+
+			for (auto& pin : prerollTalkiePins) {
+				pin.setPositionTicks(max_position - pin.getPositionTicks());
+			}
+		}
 
 		#ifdef DEBUGGING
 		debugging_now = std::chrono::steady_clock::now();

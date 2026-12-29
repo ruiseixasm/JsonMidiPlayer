@@ -55,7 +55,7 @@ int play(const char* json_str, int loops, int bpm, int rec_transport, int mtc_fp
 	int load_error = player.loadJsonContent(json_str, bpm, verbose);
 	if (load_error) return load_error;
 	// Midi pins processing
-	player.prepareMidiPins();
+	player.preparePins();
 	player.addClockingTransportPins(rec_transport);	// Includes MIDI Machine Control or Transport CC control messages
 	int time_error = player.applyTime_ms();
 	if (time_error) return time_error;

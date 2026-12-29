@@ -17,6 +17,9 @@ https://github.com/ruiseixasm/JsonMidiPlayer
 #ifndef PLAYER_PIN_HPP
 #define PLAYER_PIN_HPP
 
+#include <cstdint>
+
+
 
 class PlayerPin {
 

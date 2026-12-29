@@ -723,7 +723,7 @@ public:
 
 		#ifdef DEBUGGING
 
-		int error = clocking.applyTime_ms(&prerollMidiPins, &clockedMidiPins);
+		int error = clocking.applyTime_ms(&prerollPlayerPins, &clockedPlayerPins);
 		debugging_now = std::chrono::steady_clock::now();
 		auto completion_time = std::chrono::duration_cast<std::chrono::microseconds>(debugging_now - debugging_last);
 		long long completion_time_us = completion_time.count();
@@ -733,7 +733,7 @@ public:
 
 		#else
 
-		return clocking.applyTime_ms(&prerollMidiPins, &clockedMidiPins) + clocking.applyTime_ms(&prerollPlayerPins, &clockedPlayerPins);
+		return clocking.applyTime_ms(&prerollPlayerPins, &clockedPlayerPins);
 
 		#endif
 	}

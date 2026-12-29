@@ -73,7 +73,7 @@ struct PlayReporting {
 	size_t total_validated  = 0;
 	size_t total_incorrect  = 0;
 	size_t total_redundant  = 0;
-	size_t total_unmatched  = 0;
+	size_t total_unconnected  = 0;
 	double total_drag       = 0.0;
 	double total_delay      = 0.0;
 	double maximum_delay    = 0.0;
@@ -513,7 +513,7 @@ private:
 			if (pluck_device == nullptr) {
 				pin_it = midiPins.erase(pin_it);
 				++(play_reporting.total_redundant);
-				++(play_reporting.total_unmatched);
+				++(play_reporting.total_unconnected);
 				continue;	// Applies to the `for` loop (`switch` has no `continue`)
 			}
 
@@ -905,10 +905,18 @@ public:
 			std::cout << "\tMidi Ports opening time (ms):             " << std::setw(10) << play_reporting.ports_opening << std::endl;
 			std::cout << "\tSingle loop length (beats):               " << std::setw(10) << clocking.getClockedLengthTicks() / TICKS_PER_BEAT << std::endl;
 			std::cout << "\tTotal validated Midi Messages (accepted): " << std::setw(10) << play_reporting.total_validated << std::endl;
-			std::cout << "\tTotal incorrect Midi Messages (excluded): " << std::setw(10) << play_reporting.total_incorrect << std::endl;
-			std::cout << "\tTotal redundant Midi Messages (excluded): " << std::setw(10) << play_reporting.total_redundant << std::endl;
-			std::cout << "\tTotal unmatched Midi Messages (excluded): " << std::setw(10) << play_reporting.total_unmatched << std::endl;
-			std::cout << "\tTotal generated Midi Messages (included): " << std::setw(10) << play_reporting.total_generated << std::endl;
+			if (play_reporting.total_incorrect > 0) {
+				std::cout << "\tTotal incorrect Midi Messages (excluded): " << std::setw(10) << play_reporting.total_incorrect << std::endl;
+			}
+			if (play_reporting.total_redundant > 0) {
+				std::cout << "\tTotal redundant Midi Messages (excluded): " << std::setw(10) << play_reporting.total_redundant << std::endl;
+			}
+			if (play_reporting.total_unconnected > 0) {
+				std::cout << "\tTotal unconnected Midi Messages (excluded): " << std::setw(8) << play_reporting.total_unconnected << std::endl;
+			}
+			if (play_reporting.total_generated > 0) {
+				std::cout << "\tTotal generated Midi Messages (included): " << std::setw(10) << play_reporting.total_generated << std::endl;
+			}
 			std::cout << "\tTotal resultant Midi Messages (included): " << std::setw(10) << prerollMidiPins.size() + clockedMidiPins.size() << std::endl;
 		}
 	}

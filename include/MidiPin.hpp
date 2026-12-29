@@ -28,8 +28,6 @@ class MidiPin : public PlayerPin {
 private:
     MidiDevice * const midi_device = nullptr;
     std::vector<unsigned char> midi_message;  // Replaces midi_message[3]
-    // Auxiliary variable for the final loops playing!!
-	bool mtc_pin = false;	// By default it isn't an MPC pin (without a tick)
 
 	// Links to the respective Note Off and note status as removed or not
 	MidiPin* note_off_pin = nullptr;
@@ -66,8 +64,7 @@ public:
     // Pin constructor from time_ms without ticks set
     MidiPin(double time_ms, MidiDevice* midi_device,
         const std::vector<unsigned char>& json_midi_message, const unsigned char priority = 0xFF)
-            : mtc_pin(true),	// If set by `time_ms`, then it is an MPC pin
-			PlayerPin(time_ms, priority),
+            : PlayerPin(time_ms, priority),
             midi_device(midi_device),
             midi_message(json_midi_message)	// Directly initialize midi_message
         { }
@@ -76,17 +73,11 @@ public:
     // Pin copy constructor
 	MidiPin(const MidiPin& other)
 		: PlayerPin(other),
-		mtc_pin(other.mtc_pin),					  // Makes sure mtc_pin flag is preserved
 		midi_device(other.midi_device),             // Copy the pointer to the MidiDevice
 		midi_message(other.midi_message),           // Copy the midi_message vector
 		note_off_pin(other.note_off_pin),           // Copy the note off pin too
 		removed_note(other.removed_note)            // Tags the note pin as removed
 	{ }
-
-
-	bool isAnMtcPin() const {
-		return mtc_pin;
-	}
 	
 
     MidiDevice *getMidiDevice() const {

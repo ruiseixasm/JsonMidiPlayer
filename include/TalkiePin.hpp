@@ -60,15 +60,6 @@ public:
         { }
 
 
-    // Pin constructor from time_ms without ticks set
-    TalkiePin(double time_ms, TalkieDevice* talkie_device,
-        const std::vector<unsigned char>& json_talkie_message, const unsigned char priority = 0xFF)
-            : PlayerPin(time_ms, priority),
-            talkie_device(talkie_device),
-            talkie_message(json_talkie_message)
-        { }
-
-
     // Pin copy constructor
 	TalkiePin(const TalkiePin& other)
 		: PlayerPin(other),

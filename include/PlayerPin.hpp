@@ -27,6 +27,8 @@ protected:
     double time_ms = 0.0;   // Set afterwards based on the _position_beat
     uint32_t _ticks = 0;
     const unsigned char priority;
+    // Auxiliary variable for the final loops playing!!
+	bool mtc_pin = false;	// By default it isn't an MPC pin (without a tick)
     double delay_time_ms = 0.0;
 
 public:
@@ -49,6 +51,7 @@ public:
 
     PlayerPin(double time_ms, const unsigned char priority = 0xFF)
         : time_ms(time_ms),
+		  mtc_pin(true),	// If set by `time_ms`, then it is an MPC pin
 		  priority(priority)
     {}
 
@@ -56,6 +59,7 @@ public:
 	PlayerPin(const PlayerPin& other)
 		: time_ms(other.time_ms),			// Copy the time_ms
 		_ticks(other._ticks),				// Copy the position ticks
+		mtc_pin(other.mtc_pin),				// Makes sure mtc_pin flag is preserved
 		delay_time_ms(other.delay_time_ms),	// Copy the delay_time_ms
 		priority(other.priority)            // Copy the priority
 	{ }
@@ -86,6 +90,12 @@ public:
     virtual double getTime_ms() const {
 		return time_ms;
 	}
+
+
+	bool isAnMtcPin() const {
+		return mtc_pin;
+	}
+	
 
     // Delay
     virtual void addDelayTime(double delay_time_ms) {

@@ -95,7 +95,7 @@ class Player {
     std::list<MidiPin> clockedMidiPins;
     std::list<TalkiePin> prerollTalkiePins;
     std::list<TalkiePin> clockedTalkiePins;
-	
+
 	std::list<PlayerPin*> prerollPlayerPins;
 	std::list<PlayerPin*> clockedPlayerPins;
 
@@ -707,14 +707,11 @@ public:
 
 	int applyTime_ms() {
 
-		// std::list<PlayerPin*> playerPins;
-		// std::list<PlayerPin*> playerPins;
+		for (auto& pin : prerollMidiPins)
+			prerollPlayerPins.push_back(&pin);
 
-		// for (auto& pin : prerollMidiPins)
-		// 	playerPins.push_back(&pin);
-
-		// for (auto& pin : clockedMidiPins)
-		// 	playerPins.push_back(&pin);
+		for (auto& pin : clockedMidiPins)
+			clockedPlayerPins.push_back(&pin);
 
 		#ifdef DEBUGGING
 

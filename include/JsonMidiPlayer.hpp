@@ -437,6 +437,47 @@ public:
 							return 29;
 						}
 
+					} else if (jsonPlaylistItem.contains("talkie_message")) {
+
+						play_reporting.total_incorrect++;
+
+						// Create an API with the default API
+						try
+						{
+							std::string message = jsonPlaylistItem["talkie_message"]["message"];
+
+							const auto& pb = jsonPlaylistItem.at("position_beats");
+							int32_t position_beats_num = pb.at(0).get<int32_t>();
+							int32_t position_beats_den = pb.at(1).get<int32_t>();
+							
+							if (position_beats_den <= 0) {
+								continue;
+							}
+
+							auto* talkiePins = &clockedTalkiePins;
+
+							if (message == "on") {
+																
+        						std::cout << "\t\tMessage ON" << std::endl;
+							} else if (message == "off") {
+
+        						std::cout << "\t\tMessage OFF" << std::endl;
+							}
+							
+							play_reporting.total_incorrect--;    // Cancels out the initial ++ increase at the beginning of the for loop
+							play_reporting.total_validated++;
+						}
+						catch (const nlohmann::json::exception& e) {
+							std::cerr << "[ERROR] Loading Talkie Message JSON error: " << e.what() << std::endl;
+							return 34;
+						} catch (const std::exception& e) {
+							std::cerr << "[ERROR] Loading Talkie Message Error: " << e.what() << std::endl;
+							return 35;
+						} catch (...) {
+							std::cerr << "[ERROR] Loading Talkie Message Unknown error occurred" << std::endl;
+							return 36;
+						}
+
 					// Where the last device is updated based on the json "device" input (repeated ones are skip)
 					} else if (jsonPlaylistItem.contains("devices")) {
 

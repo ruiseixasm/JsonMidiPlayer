@@ -90,11 +90,14 @@ class Player {
 
 	Clocking clocking;
     std::vector<MidiDevice> existing_midi_devices;
+
     std::list<MidiPin> prerollMidiPins;
     std::list<MidiPin> clockedMidiPins;
     std::list<TalkiePin> prerollTalkiePins;
     std::list<TalkiePin> clockedTalkiePins;
-	std::list<PlayerPin*> playerPins;
+	
+	std::list<PlayerPin*> prerollPlayerPins;
+	std::list<PlayerPin*> clockedPlayerPins;
 
 
     #ifdef DEBUGGING

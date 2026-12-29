@@ -27,7 +27,7 @@ class TalkiePin : public PlayerPin {
 
 private:
     TalkieDevice * const talkie_device = nullptr;
-    std::vector<unsigned char> talkie_message;  // Replaces talkie_message[3]
+	TalkieMessage talkie_message;
 
 	// Links to the respective Note Off and note status as removed or not
 	TalkiePin* toggle_off_pin = nullptr;
@@ -36,25 +36,14 @@ public:
     // Pin DEFAULT constructor, no arguments,
     // needed for emplace and insert of the std::unordered_map inside TalkieDevice class !!
 	TalkiePin()
-		: PlayerPin(0.0, 0, 0.0, 0xFF),
-		talkie_device(nullptr),
-		talkie_message()
+		: PlayerPin(0.0, 0, 0.0, 0xFF)
 	{}
 
 
     // Pin constructor from position_beats (num, den)
     TalkiePin(uint32_t num, uint32_t den, TalkieDevice* talkie_device,
-        const std::vector<unsigned char>& json_talkie_message, const unsigned char priority = 0xFF)
+        const TalkieMessage& json_talkie_message, const unsigned char priority = 0xFF)
             : PlayerPin(getTicksFromBeats(num, den), priority),
-            talkie_device(talkie_device),
-            talkie_message(json_talkie_message)
-        { }
-
-
-    // Pin constructor from ticks
-    TalkiePin(uint32_t ticks, TalkieDevice* talkie_device,
-        const std::vector<unsigned char>& json_talkie_message, const unsigned char priority = 0xFF)
-            : PlayerPin(ticks, priority),
             talkie_device(talkie_device),
             talkie_message(json_talkie_message)
         { }
@@ -63,8 +52,8 @@ public:
     // Pin copy constructor
 	TalkiePin(const TalkiePin& other)
 		: PlayerPin(other),
-		talkie_device(other.talkie_device),             // Copy the pointer to the TalkieDevice
-		talkie_message(other.talkie_message),           // Copy the talkie_message vector
+		talkie_device(other.talkie_device),     // Copy the pointer to the TalkieDevice
+		talkie_message(other.talkie_message), 	// Copy the talkie_message vector
 		toggle_off_pin(other.toggle_off_pin)
 	{ }
 	
@@ -75,41 +64,29 @@ public:
 
 
     void pluckTooth() {
-		if (talkie_device != nullptr)
-			talkie_device->sendMessage(&talkie_message);
+		if (talkie_device != nullptr) {
+			talkie_device->sendMessage(talkie_message);
+		}
 	}
 
 
-    std::vector<unsigned char> getMessage() const {
+    TalkieMessage getMessage() const {
         return this->talkie_message; // Returns a copy
     }
 
 
-    void setStatusByte(unsigned char status_byte) {
-        this->talkie_message[0] = status_byte;
-    }
-
-    unsigned char getStatusByte() const {
-        return this->talkie_message[0];
+    int getChannel() const {
+        return this->talkie_message.channel_0;
     }
 
 
-    void setDataByte(int nth_byte, unsigned char data_byte) {
-        this->talkie_message[nth_byte] = data_byte;
-    }
-
-    unsigned char getDataByte(int nth_byte = 1) const {
-        return this->talkie_message[nth_byte];
+    int getActionId() const {
+        return this->talkie_message.action_id;
     }
 
 
-    unsigned char getChannel() const {
-        return this->talkie_message[0] & 0x0F;
-    }
-
-
-    unsigned char getAction() const {
-        return this->talkie_message[0] & 0xF0;
+    std::string getAction() const {
+        return this->talkie_message.action;
     }
 
 
@@ -118,17 +95,15 @@ public:
     }
 
 	
-	void setNoteOffPin(TalkiePin* toggle_off_pin) {
+	void setToggleOffPin(TalkiePin* toggle_off_pin) {
 		if (this->toggle_off_pin == nullptr) {
 			this->toggle_off_pin = toggle_off_pin;
 		}
 	}
 
-	TalkiePin* getNoteOffPin() {
+	TalkiePin* getToggleOffPin() {
 		return toggle_off_pin;
 	}
-
-
 };
 
 

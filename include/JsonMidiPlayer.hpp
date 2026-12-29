@@ -510,7 +510,7 @@ public:
 
 private:
 
-	void sanitizePins(std::list<MidiPin>& midiPins) {
+	void sanitizeMidiPins(std::list<MidiPin>& midiPins) {
 
 		clockedMidiPins.sort();	// Makes sure pins are sorted first
 
@@ -682,14 +682,14 @@ public:
 				pin.setPositionTicks(max_position - pin.getPositionTicks());
 			}
 
-			sanitizePins(prerollMidiPins);	// Already includes `sort()`
+			sanitizeMidiPins(prerollMidiPins);	// Already includes `sort()`
 			
 			for (auto& single_midi_device : existing_midi_devices) {
 				single_midi_device.clearLastPins();
 			}
 		}
 
-		sanitizePins(clockedMidiPins);
+		sanitizeMidiPins(clockedMidiPins);
 
 		if (!prerollTalkiePins.empty()) {
 

@@ -18,8 +18,11 @@ https://github.com/ruiseixasm/JsonMidiPlayer
 #define MIDI_DEVICE_HPP
 
 #include "RtMidi.h"             // Includes the necessary MIDI library
-#include <unordered_map>
 #include <cstdint>
+#include <iostream>
+#include <vector>
+#include <string>
+#include <unordered_map>
 
 
 class MidiPin;

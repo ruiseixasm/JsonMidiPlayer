@@ -658,9 +658,7 @@ private:
 
 public:
 
-	bool preparePins() {
-
-		bool no_pins = true;
+	void preparePins() {
 
 		if (!prerollMidiPins.empty()) {
 
@@ -682,15 +680,7 @@ public:
 
 		sanitizeMidiPins(clockedMidiPins);
 
-		if (!prerollMidiPins.empty() || !clockedMidiPins.empty()) {
-			
-			no_pins = false;
-		}
-
-
 		if (!prerollTalkiePins.empty()) {
-
-			no_pins = false;
 
 			prerollTalkiePins.sort();	// Makes sure pins are sorted first
 
@@ -700,9 +690,6 @@ public:
 			for (auto& pin : prerollTalkiePins) {
 				pin.setPositionTicks(max_position - pin.getPositionTicks());
 			}
-		} else if (!clockedTalkiePins.empty()) {
-			
-			no_pins = false;
 		}
 
 		#ifdef DEBUGGING
@@ -712,8 +699,6 @@ public:
 		std::cout << "\t\tSORTING FULLY PROCESSED IN: " << completion_time_us << " microseconds" << std::endl;
 		debugging_last = std::chrono::steady_clock::now();
 		#endif
-
-		return !no_pins;
 	}
 
 

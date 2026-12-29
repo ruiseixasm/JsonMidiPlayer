@@ -55,20 +55,16 @@ int play(const char* json_str, int loops, int bpm, int rec_transport, int mtc_fp
 	int load_error = player.loadJsonContent(json_str, bpm, verbose);
 	if (load_error) return load_error;
 	// Midi pins processing
-	if (player.preparePins()) {
-		player.addClockingTransportPins(rec_transport);	// Includes MIDI Machine Control or Transport CC control messages
-		int time_error = player.applyTime_ms();
-		if (time_error) return time_error;
-		player.addMtcPins(mtc_fps);	// MTC pins are purely time_ms pins, so, they must come after `time_ms` being applied to tick pins
-		player.reportProcessing(verbose);
-		// Midi pins playing
-		player.printPlayingTime(loops, verbose);
-		player.loopPlaylist(loops);
-		player.reportPlaying(verbose);
-	} else {
-		std::cerr << "[ERROR] No pins able to be played\n";
-		return 15;
-	}
+	player.preparePins();
+	player.addClockingTransportPins(rec_transport);	// Includes MIDI Machine Control or Transport CC control messages
+	int time_error = player.applyTime_ms();
+	if (time_error) return time_error;
+	player.addMtcPins(mtc_fps);	// MTC pins are purely time_ms pins, so, they must come after `time_ms` being applied to tick pins
+	player.reportProcessing(verbose);
+	// Midi pins playing
+	player.printPlayingTime(loops, verbose);
+	player.loopPlaylist(loops);
+	player.reportPlaying(verbose);
 
     return 0;
 }

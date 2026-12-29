@@ -8,7 +8,8 @@
         ],
         "clocked_devices": [
             "Loop",
-            "MIDI"
+            "MIDI",
+            "Digitakt"
         ],
         "transport_devices": [],
         "mmc_devices": [],
@@ -26,6 +27,7 @@
     "playlist": [
         {
             "devices": [
+                "Digitakt",
                 "Loop",
                 "VMPK",
                 "FLUID",

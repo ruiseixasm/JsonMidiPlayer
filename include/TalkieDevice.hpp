@@ -14,8 +14,8 @@ https://github.com/ruiseixasm/JsonMidiCreator
 https://github.com/ruiseixasm/JsonMidiPlayer
 */
 
-#ifndef MIDI_DEVICE_HPP
-#define MIDI_DEVICE_HPP
+#ifndef TALKIE_DEVICE_HPP
+#define TALKIE_DEVICE_HPP
 
 #include <cstdint>
 #include <iostream>
@@ -154,4 +154,4 @@ class TalkieDevice {
     };
 
 
-#endif // MIDI_DEVICE_HPP
+#endif // TALKIE_DEVICE_HPP

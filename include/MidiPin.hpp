@@ -17,7 +17,7 @@ https://github.com/ruiseixasm/JsonMidiPlayer
 #ifndef MIDI_PIN_HPP
 #define MIDI_PIN_HPP
 
-#include <MidiDevice.hpp>
+#include "MidiDevice.hpp"
 
 
 // Taken from: https://users.cs.cf.ac.uk/Dave.Marshall/Multimedia/node158.html

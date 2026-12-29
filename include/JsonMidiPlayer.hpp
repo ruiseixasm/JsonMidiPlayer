@@ -16,9 +16,9 @@ https://github.com/ruiseixasm/JsonMidiPlayer
 #ifndef MIDI_JSON_PLAYER_HPP
 #define MIDI_JSON_PLAYER_HPP
 
-#include <MidiDevice.hpp>
-#include <MidiPin.hpp>
-#include <TempoClocking.hpp>
+#include "MidiDevice.hpp"
+#include "MidiPin.hpp"
+#include "TempoClocking.hpp"
 
 
 #include <iostream>

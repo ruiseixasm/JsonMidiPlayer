@@ -17,9 +17,10 @@ https://github.com/ruiseixasm/JsonMidiPlayer
 #ifndef TEMPO_CLOCKING_HPP
 #define TEMPO_CLOCKING_HPP
 
-#include <MidiDevice.hpp>
-#include <MidiPin.hpp>
+#include "MidiDevice.hpp"
+#include "MidiPin.hpp"
 
+#include <list>
 #include <unordered_set>
 
 

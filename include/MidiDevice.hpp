@@ -17,15 +17,8 @@ https://github.com/ruiseixasm/JsonMidiPlayer
 #ifndef MIDI_DEVICE_HPP
 #define MIDI_DEVICE_HPP
 
-#ifdef _WIN32
-    #define DLL_EXPORT __declspec(dllexport)
-#else
-    #define DLL_EXPORT
-#endif
-
 
 class MidiPin;
-
 
 
 class MidiDevice {

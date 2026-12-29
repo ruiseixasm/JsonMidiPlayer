@@ -42,7 +42,9 @@ https://github.com/ruiseixasm/JsonMidiPlayer
     #include <time.h>
 #endif
 
+
 #include <MidiDevice.hpp>
+#include <MidiPin.hpp>
 
 
 // #define DEBUGGING true	// UNCOMMENT THIS LINE FOR DEBUGGING METRICS

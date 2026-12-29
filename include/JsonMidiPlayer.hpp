@@ -125,7 +125,7 @@ public:
 	}
 
 
-	int readExistingDevices(bool verbose) {
+	int readMidiDevices(bool verbose) {
 
         try {
             RtMidiOut midiOut;  // Temporary MidiOut manipulator
@@ -669,7 +669,9 @@ private:
 
 public:
 
-	void preparePins() {
+	bool preparePins() {
+
+		bool no_pins = true;
 
 		if (!prerollMidiPins.empty()) {
 
@@ -691,7 +693,15 @@ public:
 
 		sanitizeMidiPins(clockedMidiPins);
 
+		if (!prerollMidiPins.empty() || !clockedMidiPins.empty()) {
+			
+			no_pins = false;
+		}
+
+
 		if (!prerollTalkiePins.empty()) {
+
+			no_pins = false;
 
 			prerollTalkiePins.sort();	// Makes sure pins are sorted first
 
@@ -701,6 +711,9 @@ public:
 			for (auto& pin : prerollTalkiePins) {
 				pin.setPositionTicks(max_position - pin.getPositionTicks());
 			}
+		} else if (!clockedTalkiePins.empty()) {
+			
+			no_pins = false;
 		}
 
 		#ifdef DEBUGGING
@@ -711,6 +724,7 @@ public:
 		debugging_last = std::chrono::steady_clock::now();
 		#endif
 
+		return !no_pins;
 	}
 
 

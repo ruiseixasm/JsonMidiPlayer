@@ -73,6 +73,7 @@ struct PlayReporting {
 	size_t total_validated  = 0;
 	size_t total_incorrect  = 0;
 	size_t total_redundant  = 0;
+	size_t total_unmatched  = 0;
 	double total_drag       = 0.0;
 	double total_delay      = 0.0;
 	double maximum_delay    = 0.0;
@@ -525,6 +526,7 @@ private:
 			if (pluck_device == nullptr) {
 				pin_it = midiPins.erase(pin_it);
 				++(play_reporting.total_redundant);
+				++(play_reporting.total_unmatched);
 				continue;	// Applies to the `for` loop (`switch` has no `continue`)
 			}
 
@@ -918,8 +920,9 @@ public:
 			std::cout << "\tTotal validated Midi Messages (accepted): " << std::setw(10) << play_reporting.total_validated << std::endl;
 			std::cout << "\tTotal incorrect Midi Messages (excluded): " << std::setw(10) << play_reporting.total_incorrect << std::endl;
 			std::cout << "\tTotal redundant Midi Messages (excluded): " << std::setw(10) << play_reporting.total_redundant << std::endl;
+			std::cout << "\tTotal unmatched Midi Messages (excluded): " << std::setw(10) << play_reporting.total_unmatched << std::endl;
 			std::cout << "\tTotal generated Midi Messages (included): " << std::setw(10) << play_reporting.total_generated << std::endl;
-			std::cout << "\tTotal resultant Midi Messages (included): " << std::setw(10) << clockedMidiPins.size() << std::endl;
+			std::cout << "\tTotal resultant Midi Messages (included): " << std::setw(10) << prerollMidiPins.size() + clockedMidiPins.size() << std::endl;
 		}
 	}
 

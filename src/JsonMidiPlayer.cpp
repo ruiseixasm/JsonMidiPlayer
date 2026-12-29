@@ -66,7 +66,7 @@ int play(const char* json_str, int loops, int bpm, int rec_transport, int mtc_fp
 		player.loopPlaylist(loops);
 		player.reportPlaying(verbose);
 	} else {
-		std::cerr << "[ERROR] No pins to be played\n";
+		std::cerr << "[ERROR] No pins able to be played\n";
 		return 15;
 	}
 

@@ -713,6 +713,12 @@ public:
 		for (auto& pin : clockedMidiPins)
 			clockedPlayerPins.push_back(&pin);
 
+		for (auto& pin : prerollTalkiePins)
+			prerollPlayerPins.push_back(&pin);
+
+		for (auto& pin : clockedTalkiePins)
+			clockedPlayerPins.push_back(&pin);
+
 		#ifdef DEBUGGING
 
 		int error = clocking.applyTime_ms(&prerollMidiPins, &clockedMidiPins);

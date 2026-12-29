@@ -23,17 +23,11 @@ https://github.com/ruiseixasm/JsonMidiPlayer
 
 
 
-class TalkiePin {
+class TalkiePin : public PlayerPin {
 
 private:
-	bool mtc_pin = false;	// By default it isn't an MPC pin (without a tick)
-    double time_ms = 0.0;   // Set afterwards based on the _position_beat
-    uint32_t _ticks = 0;
-    const unsigned char priority;
     TalkieDevice * const talkie_device = nullptr;
     std::vector<unsigned char> talkie_message;  // Replaces talkie_message[3]
-    // Auxiliary variable for the final loops playing!!
-    double delay_time_ms = 0.0;
 
 	// Links to the respective Note Off and note status as removed or not
 	TalkiePin* toggle_off_pin = nullptr;
@@ -41,82 +35,48 @@ private:
 public:
     // Pin DEFAULT constructor, no arguments,
     // needed for emplace and insert of the std::unordered_map inside TalkieDevice class !!
-    TalkiePin()
-        : time_ms(0.0),                 // Default to 0.0
-        _ticks(0),                    	// Default to 0
-        priority(0),                    // Default to 0
-        talkie_device(nullptr),           // Default to nullptr
-        talkie_message(),                 // Default to an empty vector
-        delay_time_ms(0.0)             // Default to 0.0
-    { }
+	TalkiePin()
+		: PlayerPin(0.0, 0, 0.0),
+		talkie_device(nullptr),
+		talkie_message()
+	{}
 
 
     // Pin constructor from position_beats (num, den)
     TalkiePin(uint32_t num, uint32_t den, TalkieDevice* talkie_device,
         const std::vector<unsigned char>& json_talkie_message, const unsigned char priority = 0xFF)
-            : _ticks(getTicksFromBeats(num, den)),
+            : PlayerPin(getTicksFromBeats(num, den)),
             talkie_device(talkie_device),
-            talkie_message(json_talkie_message),    // Directly initialize talkie_message
-            priority(priority)
+            talkie_message(json_talkie_message)
         { }
 
 
     // Pin constructor from ticks
     TalkiePin(uint32_t ticks, TalkieDevice* talkie_device,
         const std::vector<unsigned char>& json_talkie_message, const unsigned char priority = 0xFF)
-            : _ticks(ticks),
+            : PlayerPin(ticks),
             talkie_device(talkie_device),
-            talkie_message(json_talkie_message),    // Directly initialize talkie_message
-            priority(priority)
+            talkie_message(json_talkie_message)
         { }
 
 
     // Pin constructor from time_ms without ticks set
     TalkiePin(double time_ms, TalkieDevice* talkie_device,
         const std::vector<unsigned char>& json_talkie_message, const unsigned char priority = 0xFF)
-            : mtc_pin(true),	// If set by `time_ms`, then it is an MPC pin
-			time_ms(time_ms),
+            : PlayerPin(time_ms),
             talkie_device(talkie_device),
-            talkie_message(json_talkie_message),    // Directly initialize talkie_message
-            priority(priority)
+            talkie_message(json_talkie_message)
         { }
 
 
     // Pin copy constructor
-    TalkiePin(const TalkiePin& other)
-        : mtc_pin(other.mtc_pin),					  // Makes sure mtc_pin flag is preserved
-		  time_ms(other.time_ms),                     // Copy the time_ms
-          _ticks(other._ticks),       				  // Copy the position ticks
-          talkie_device(other.talkie_device),             // Copy the pointer to the TalkieDevice
-          talkie_message(other.talkie_message),           // Copy the talkie_message vector
-          priority(other.priority),                   // Copy the priority
-          delay_time_ms(other.delay_time_ms),         // Copy the delay_time_ms
-          toggle_off_pin(other.toggle_off_pin)           // Copy the note off pin too
-    { }
-
-
-	bool isAnMtcPin() const {
-		return mtc_pin;
-	}
+	TalkiePin(const TalkiePin& other)
+		: PlayerPin(other),
+		talkie_device(other.talkie_device),             // Copy the pointer to the TalkieDevice
+		talkie_message(other.talkie_message),           // Copy the talkie_message vector
+		toggle_off_pin(other.toggle_off_pin)
+	{ }
 	
-
-	void setTime_ms(double time_milliseconds) {
-		time_ms = time_milliseconds;
-	}
-
-    double getTime_ms() const {
-        return time_ms;
-    }
-
-
-    void setPositionTicks(uint32_t ticks) {
-        _ticks = ticks;
-    }
-
-    uint32_t getPositionTicks() const {
-        return _ticks;
-    }
-
 
     TalkieDevice *getTalkieDevice() const {
         return talkie_device;
@@ -129,19 +89,27 @@ public:
 	}
 
 
-    void addDelayTime(double delay_time_ms) {
-        this->delay_time_ms += delay_time_ms;
-    }
-
-    double getDelayTime() const {
-        return this->delay_time_ms;
-    }
-
-
     std::vector<unsigned char> getMessage() const {
         return this->talkie_message; // Returns a copy
     }
 
+
+    void setStatusByte(unsigned char status_byte) {
+        this->talkie_message[0] = status_byte;
+    }
+
+    unsigned char getStatusByte() const {
+        return this->talkie_message[0];
+    }
+
+
+    void setDataByte(int nth_byte, unsigned char data_byte) {
+        this->talkie_message[nth_byte] = data_byte;
+    }
+
+    unsigned char getDataByte(int nth_byte = 1) const {
+        return this->talkie_message[nth_byte];
+    }
 
 
     unsigned char getChannel() const {
@@ -151,11 +119,6 @@ public:
 
     unsigned char getAction() const {
         return this->talkie_message[0] & 0xF0;
-    }
-
-
-    unsigned char getPriority() const {
-        return this->priority;
     }
 
 
@@ -170,13 +133,10 @@ public:
 		}
 	}
 
-
-public:
-	// For the sorting
-    bool operator< (const TalkiePin& mp) const {
-		if (_ticks != mp._ticks) { return _ticks < mp._ticks; }
-		return priority < mp.priority;
+	TalkiePin* getNoteOffPin() {
+		return toggle_off_pin;
 	}
+
 
 };
 

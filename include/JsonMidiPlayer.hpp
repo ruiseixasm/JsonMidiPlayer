@@ -484,19 +484,6 @@ public:
             std::cerr << "[ERROR] JSON parse error: " << e.what() << std::endl;
 			return 32;
         }
-
-		bool no_devices_connected = true;
-		for (auto& single_midi_device : existing_midi_devices) {
-			if (single_midi_device.isConnected()) {
-				no_devices_connected = false;
-				break;
-			}
-		}
-
-		if (no_devices_connected) {
-			std::cerr << "[ERROR] No devices connected" << std::endl;
-			return 9;
-		}
 		
         #ifdef DEBUGGING
         debugging_now = std::chrono::steady_clock::now();

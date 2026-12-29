@@ -856,27 +856,19 @@ public:
 			if (!mtcMidiPins.empty()) {
 				play_reporting.total_generated += added_messages;
 
-				for (auto& pin : clockedTalkiePins)
+				for (auto& pin : mtcMidiPins)
 					clockedPlayerPins.push_back(&pin);
 
 				// Sorts pins by their actual position, not by pointer address
 				auto comparePins = [](const PlayerPin* a, const PlayerPin* b) {
-					if ((*a).getTime_ms() != (*b).getTime_ms())
-						return (*a).getTime_ms() < (*b).getTime_ms();
+					double a_time_ms = (*a).getTime_ms();
+					double b_time_ms = (*b).getTime_ms();
+					if (a_time_ms != b_time_ms)
+						return a_time_ms < b_time_ms;
 					return (*a).getPriority() < (*b).getPriority();
 				};
 
-				// clockedPlayerPins->sort(comparePins);
-
-
-				// MTC message have NO ticks, must be sorted by time_ms
-				mtcMidiPins.sort([](const MidiPin& a, const MidiPin& b) {
-					// For messages without tick set, like the MTC ones
-					if (a.getTime_ms() != b.getTime_ms()) {
-						return a.getTime_ms() < b.getTime_ms();
-					}
-					return a.getPriority() < b.getPriority();
-				});
+				clockedPlayerPins.sort(comparePins);
 			}
 		}
 	}

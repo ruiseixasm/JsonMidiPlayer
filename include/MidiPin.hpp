@@ -95,24 +95,6 @@ public:
 	}
 	
 
-	void setTime_ms(double time_milliseconds) {
-		time_ms = time_milliseconds;
-	}
-
-    double getTime_ms() const {
-        return time_ms;
-    }
-
-
-    void setPositionTicks(uint32_t ticks) {
-        _ticks = ticks;
-    }
-
-    uint32_t getPositionTicks() const {
-        return _ticks;
-    }
-
-
     MidiDevice *getMidiDevice() const {
         return midi_device;
     }
@@ -122,15 +104,6 @@ public:
 		if (midi_device != nullptr)
 			midi_device->sendMessage(&midi_message);
 	}
-
-
-    void addDelayTime(double delay_time_ms) {
-        this->delay_time_ms += delay_time_ms;
-    }
-
-    double getDelayTime() const {
-        return this->delay_time_ms;
-    }
 
 
     std::vector<unsigned char> getMessage() const {

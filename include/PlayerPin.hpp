@@ -57,28 +57,42 @@ public:
 
     virtual ~PlayerPin() = default;
 
-	
+	// Position ticks
+    virtual void setPositionTicks(uint32_t ticks) {
+        _ticks = ticks;
+    }
+
     virtual uint32_t getPositionTicks() const {
 		return _ticks;
 	}
 
 
-    // Position
-    virtual void setTime_ms(double time_milliseconds) = 0;
-    virtual double getTime_ms() const = 0;
+    // Position ms
+    virtual void setTime_ms(double time_milliseconds) {
+		time_ms = time_milliseconds;
+	}
 
-    // Playback
-    virtual void pluckTooth() = 0;
+    virtual double getTime_ms() const {
+		return time_ms;
+	}
 
     // Delay
-    virtual void addDelayTime(double delay_time_ms) = 0;
-    virtual double getDelayTime() const = 0;
+    virtual void addDelayTime(double delay_time_ms) {
+		this->delay_time_ms += delay_time_ms;
+	}
+
+    virtual double getDelayTime() const {
+		return this->delay_time_ms;
+	}
 
 
     // Sorting
 	virtual bool operator<(const PlayerPin& pin) const {
 		return _ticks < pin._ticks;
 	}
+
+    // Playback
+    virtual void pluckTooth() = 0;
 
 };
 

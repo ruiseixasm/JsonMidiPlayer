@@ -30,18 +30,21 @@ https://github.com/ruiseixasm/JsonMidiPlayer
 
 struct TalkieMessage {
 	std::string action;
-	int value = 0;
+	int value = -1;
 
-	unsigned char setTalkieMessage(const nlohmann::json& json_talkie_message) {
+	TalkieMessage() = default;
 
-		if (json_talkie_message["message"] == "on") {
-			action = json_talkie_message["action"];
-			value = json_talkie_message["value"];
-		} else {
-			value = -1;
-			return 0xFE;	
-		}
-		return 0xFF;				
+
+    TalkieMessage(const std::string& action, int value)
+        : action(action), value(value) {}
+
+		
+    TalkieMessage(const std::string& action)
+        : action(action), value(-1) {}
+
+
+	void setValue(int value) {
+		this->value = value;
 	}
 };
 

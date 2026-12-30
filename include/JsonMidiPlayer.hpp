@@ -545,7 +545,6 @@ private:
 						try
 						{
 							std::string message_type = jsonPlaylistItem["talkie_message"]["message"];
-							TalkieMessage talkie_message;
 
 							const auto& pb = jsonPlaylistItem.at("position_beats");
 							int32_t position_beats_num = pb.at(0).get<int32_t>();
@@ -578,22 +577,33 @@ private:
 							std::cout << "\t\tTalkie message type: " << message_type << std::endl;
 							#endif
 
-							unsigned char priority = talkie_message.setTalkieMessage(jsonPlaylistItem["talkie_message"]);
-
 							// After the note on it always comes the respective note Off
 							if (message_type == "off") {
 								toggle_on_pin = &(talkiePins->back());
-							}
 
-							// `emplace_back` is faster than `push_back` because avoids an extra copy
-							talkiePins->emplace_back(
-								static_cast<uint32_t>(position_beats_num), static_cast<uint32_t>(position_beats_den),
-								last_called_talkie_devices, talkie_message, priority
-							);
+								TalkieMessage talkie_message = toggle_on_pin->getMessage();	// Does a copy, decoupled to be set on the copy
+								talkie_message.setValue(-1);
 
-							// After the note on it always comes the respective note Off
-							if (message_type == "off") {
+								// `emplace_back` is faster than `push_back` because avoids an extra copy
+								talkiePins->emplace_back(
+									static_cast<uint32_t>(position_beats_num), static_cast<uint32_t>(position_beats_den),
+									last_called_talkie_devices, talkie_message, 0xFE
+								);
+								
+								// After the note on it always comes the respective note Off
 								toggle_on_pin->setToggleOffPin( &(talkiePins->back()) );
+
+							} else {
+								TalkieMessage talkie_message{
+									jsonPlaylistItem["talkie_message"]["action"],
+									jsonPlaylistItem["talkie_message"]["value"]
+								};
+
+								// `emplace_back` is faster than `push_back` because avoids an extra copy
+								talkiePins->emplace_back(
+									static_cast<uint32_t>(position_beats_num), static_cast<uint32_t>(position_beats_den),
+									last_called_talkie_devices, talkie_message, 0xFF
+								);
 							}
 
 							play_reporting.total_incorrect--;    // Cancels out the initial ++ increase at the beginning of the for loop

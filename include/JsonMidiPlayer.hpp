@@ -397,6 +397,9 @@ private:
 		return nullptr;
 	}
 
+
+	
+
 	
 	int loadPlaylist(const nlohmann::json& root, std::unordered_map<std::string, MidiDevice*>& midi_devices_by_name) {
 
@@ -435,7 +438,7 @@ private:
 						try
 						{
 							unsigned char status_byte = jsonPlaylistItem["midi_message"]["status_byte"];
-							std::vector<unsigned char> json_midi_message = { status_byte }; // Starts the json_midi_message to a new Status Byte
+							std::vector<unsigned char> midi_message = { status_byte }; // Starts the midi_message to a new Status Byte
 							unsigned char message_action = status_byte & 0xF0;
 
 							const auto& pb = jsonPlaylistItem.at("position_beats");
@@ -448,6 +451,7 @@ private:
 
 							auto* midiPins = &clockedMidiPins;
 
+							// Checks if it's a Pre-roll
 							if (message_action == action_note_off && midi_pins_list_selected != nullptr) {
 								// Note Off always comes next to Note On in the playlist (in sequence)
 								midiPins = midi_pins_list_selected;
@@ -481,8 +485,8 @@ private:
 									data_byte_2 = jsonPlaylistItem["midi_message"]["data_byte_2"];
 									if (data_byte_1 & 128 | data_byte_2 & 128)
 										continue;
-									json_midi_message.push_back(data_byte_1);
-									json_midi_message.push_back(data_byte_2);
+									midi_message.push_back(data_byte_1);
+									midi_message.push_back(data_byte_2);
 								}
 								break;
 								case action_program_change:
@@ -491,7 +495,7 @@ private:
 									data_byte_1 = jsonPlaylistItem["midi_message"]["data_byte"];
 									if (data_byte_1 & 128)
 										continue;
-									json_midi_message.push_back(data_byte_1);
+									midi_message.push_back(data_byte_1);
 								}
 								break;
 								default: break;
@@ -507,7 +511,7 @@ private:
 							// `emplace_back` is faster than `push_back` because avoids an extra copy
 							midiPins->emplace_back(
 								static_cast<uint32_t>(position_beats_num), static_cast<uint32_t>(position_beats_den),
-								last_called_midi_device, json_midi_message, priority
+								last_called_midi_device, midi_message, priority
 							);
 
 							// After the note on it always comes the respective note Off

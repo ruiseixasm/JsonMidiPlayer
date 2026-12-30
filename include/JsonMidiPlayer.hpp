@@ -398,6 +398,42 @@ private:
 	}
 
 
+	static unsigned char setMidiMessage(std::vector<unsigned char>& midi_message, unsigned char message_action, const nlohmann::json& json_midi_message) {
+
+		// Just the declarations, no need to set them
+		unsigned char data_byte_1;
+		unsigned char data_byte_2;
+
+		// Where the Midi message is set
+		switch (message_action) {
+			case action_note_off:
+			case action_note_on:
+			case action_control_change:
+			case action_pitch_bend:
+			case action_key_pressure:
+			{
+				// This is already a try catch situation
+				data_byte_1 = json_midi_message["data_byte_1"];
+				data_byte_2 = json_midi_message["data_byte_2"];
+				if (data_byte_1 & 128 | data_byte_2 & 128)
+					return {};
+				midi_message.push_back(data_byte_1);
+				midi_message.push_back(data_byte_2);
+			}
+			break;
+			case action_program_change:
+			case action_channel_pressure:
+			{
+				data_byte_1 = json_midi_message["data_byte"];
+				if (data_byte_1 & 128)
+					return {};
+				midi_message.push_back(data_byte_1);
+			}
+			break;
+			default: break;
+		}
+		return messagePriority(message_action, data_byte_1);				
+	}
 	
 
 	
@@ -422,10 +458,6 @@ private:
 				// Keeps track of the last Note On or Toggle On pin
 				MidiPin* note_on_pin = nullptr;
 				TalkiePin* toggle_on_pin = nullptr;
-
-				// Just the declarations, no need to set them
-				unsigned char data_byte_1;
-				unsigned char data_byte_2;
 
 				for (auto jsonPlaylistItem : jsonFilePlaylist)
 				{
@@ -472,36 +504,7 @@ private:
 							}
 							midi_pins_list_selected = midiPins;
 
-							// Where the Midi message is set
-							switch (message_action) {
-								case action_note_off:
-								case action_note_on:
-								case action_control_change:
-								case action_pitch_bend:
-								case action_key_pressure:
-								{
-									// This is already a try catch situation
-									data_byte_1 = jsonPlaylistItem["midi_message"]["data_byte_1"];
-									data_byte_2 = jsonPlaylistItem["midi_message"]["data_byte_2"];
-									if (data_byte_1 & 128 | data_byte_2 & 128)
-										continue;
-									midi_message.push_back(data_byte_1);
-									midi_message.push_back(data_byte_2);
-								}
-								break;
-								case action_program_change:
-								case action_channel_pressure:
-								{
-									data_byte_1 = jsonPlaylistItem["midi_message"]["data_byte"];
-									if (data_byte_1 & 128)
-										continue;
-									midi_message.push_back(data_byte_1);
-								}
-								break;
-								default: break;
-							}
-							
-							unsigned char priority = messagePriority(message_action, data_byte_1);
+							unsigned char priority = setMidiMessage(midi_message, message_action, jsonPlaylistItem["midi_message"]);
 							
 							// After the note on it always comes the respective note Off
 							if (message_action == action_note_off) {

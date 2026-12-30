@@ -194,32 +194,14 @@ public:
 	}
 
 
-
-	int loadClocking() {
-
-	}
-
-
-	int loadJsonContent(const char* json_str, int bpm, bool verbose) {
-
-        if (verbose) std::cout << "Devices connected:" << std::endl;
-
-        data_processing_start = std::chrono::steady_clock::now();
+	int loadClocking(const nlohmann::json& root, int bpm, std::unordered_map<std::string, MidiDevice*>& devices_by_name) {
 
         try {
-
-			nlohmann::json root = nlohmann::json::parse(json_str);
-
-			int validation_error = validateFile(root);
-			if (validation_error) return validation_error;
-
 			nlohmann::json jsonFileClocking;
-			nlohmann::json jsonFilePlaylist;
 
 			// index the first element, the only one
 			const auto& jsonData = root.at(0);
 			jsonFileClocking = jsonData["clocking"];
-			jsonFilePlaylist = jsonData["playlist"];
 
 			// Set Length
 			const auto& lb = jsonFileClocking.at("length_beats");
@@ -259,9 +241,6 @@ public:
 				}
 			}
 
-			// Dictionary where the key is a JSON list
-			std::unordered_map<std::string, MidiDevice*> devices_by_name;
-			
 			// [&] means: "This lambda may use variables from the surrounding function, and capture them by reference."
 			auto load_clocking_devices = [&](const char* json_key, auto add_device) -> int {
 
@@ -341,9 +320,37 @@ public:
 			if (mtc_error) {
 				return 14 + 3*3 + mtc_error;	// Last one is 14 + 9 + 3 == 14 + 12 == 26
 			}
+		} catch (const nlohmann::json::parse_error& e) {
+            std::cerr << "[ERROR] JSON parse error: " << e.what() << std::endl;
+			return 32;
+		}
+		return 0;
+	}
 
 
+	int loadJsonContent(const char* json_str, int bpm, bool verbose) {
 
+        if (verbose) std::cout << "Devices connected:" << std::endl;
+
+        data_processing_start = std::chrono::steady_clock::now();
+
+        try {
+
+			nlohmann::json root = nlohmann::json::parse(json_str);
+
+			int validation_error = validateFile(root);
+			if (validation_error) return validation_error;
+
+			// Dictionary where the key is a JSON list
+			std::unordered_map<std::string, MidiDevice*> devices_by_name;
+			
+			int clocking_error = loadClocking(root, bpm, devices_by_name);
+			if (clocking_error) return clocking_error;
+
+
+			const auto& jsonData = root.at(0);
+			nlohmann::json jsonFilePlaylist;
+			jsonFilePlaylist = jsonData["playlist"];
 
 			// Check if jsonFilePlaylist is a non-empty array
 			if (jsonFilePlaylist.is_array() && !jsonFilePlaylist.empty()) {

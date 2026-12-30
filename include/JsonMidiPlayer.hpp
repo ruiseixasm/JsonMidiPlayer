@@ -356,6 +356,39 @@ private:
 	}
 
 
+	MidiDevice* getMidiDevice(const std::vector<std::string> &unique_name_devices, std::unordered_map<std::string, MidiDevice*>& midi_devices_by_name) {
+		
+		// It's a list of Devices that is given as Device
+		for (std::string device_name : unique_name_devices) {
+			
+			// Search for already existing Midi device
+			if (midi_devices_by_name.find(device_name) != midi_devices_by_name.end()) {
+				return midi_devices_by_name[device_name];	// Device already picked up (repeated ones are skip)
+			}
+	
+			// 
+			for (auto &single_midi_device : existing_midi_devices) {
+				if (single_midi_device.getName().find(device_name) != std::string::npos) {
+					//
+					// Where the Device Port is connected/opened (Main reason for errors)
+					//
+					auto port_opening_start = std::chrono::steady_clock::now();
+
+					single_midi_device.openPort();
+
+					auto port_opening_finish = std::chrono::steady_clock::now();
+					auto port_processing_time = std::chrono::duration_cast<std::chrono::milliseconds>(port_opening_finish - port_opening_start);
+					play_reporting.ports_opening += port_processing_time.count();
+
+					midi_devices_by_name[device_name] = &single_midi_device; 
+					return &single_midi_device;
+				}
+			}
+		}
+		return nullptr;
+	}
+
+
 	TalkieDevices* findTalkieDevices(const std::vector<std::string> &unique_name_devices) {
 		
 		for (TalkieDevices& devices : existing_talkie_devices) {
@@ -549,41 +582,12 @@ private:
 
 						if (last_called_talkie_devices == nullptr) {
 							
-							last_called_midi_device = nullptr; // No existing device found at start
-							// It's a list of Devices that is given as Device
-							for (std::string device_name : unique_name_devices) {
-								
-								if (midi_devices_by_name.find(device_name) != midi_devices_by_name.end()) {
-									last_called_midi_device = midi_devices_by_name[device_name];	// Device already picked up (repeated ones are skip)
-									goto skip_to_next_item;
-								}
-						
-								for (auto &single_midi_device : existing_midi_devices) {
-									if (single_midi_device.getName().find(device_name) != std::string::npos) {
-										//
-										// Where the Device Port is connected/opened (Main reason for errors)
-										//
-										auto port_opening_start = std::chrono::steady_clock::now();
-
-										single_midi_device.openPort();
-
-										auto port_opening_finish = std::chrono::steady_clock::now();
-										auto port_processing_time = std::chrono::duration_cast<std::chrono::milliseconds>(port_opening_finish - port_opening_start);
-										play_reporting.ports_opening += port_processing_time.count();
-
-										midi_devices_by_name[device_name] = &single_midi_device; 
-										last_called_midi_device = &single_midi_device;
-
-										goto skip_to_next_item; // For Message devices only the first one found is connected and NOT all of them
-									}
-								}
-							}
+							last_called_midi_device = getMidiDevice(unique_name_devices, midi_devices_by_name);
 						} else {
 							
 							last_called_midi_device = findMidiDevice(unique_name_devices);
 						}
 					}
-				skip_to_next_item: ;    // Does nothing, just jumps to next item
 				}
 
 			} else {

@@ -78,19 +78,55 @@ private:
             }
 
             // Actual UDP transmission
-            sendUDPMessage(pending.to, pending.message);
+            sendMessage(pending.to, pending.message);
         }
     }
 
 
-    void sendUDPMessage(
-        const std::vector<std::string>& to,
+	bool transmitUDPMessage(JsonMessage &json_message) {
+
+		if (json_message._insert_checksum()) {
+			
+			char message_payload[TALKIE_BUFFER_SIZE] = {};
+			json_message.serialize_json(message_payload, TALKIE_BUFFER_SIZE);
+			std::cout << "Payload transmitted: " << message_payload << std::endl;
+			return true;
+		}
+		return false;
+	}
+
+
+    void sendMessage(
+        const std::vector<std::string>& devices,
         const TalkieMessage& message
     ) {
 
         std::cout << "\t\t\tSending UDP message" << std::endl;
 
-        // Actual UDP implementation goes here
+		JsonMessage json_message(MessageValue::TALKIE_MSG_CALL, BroadcastValue::TALKIE_BC_REMOTE);
+		json_message.set_no_reply();
+
+		int index;
+		if (setNumber(message.action, index)) {
+			json_message.set_action_index(index);
+		} else {
+			json_message.set_action_name(message.action.c_str());
+		}
+		json_message.set_nth_value_number(0, message.value);
+		json_message.set_identity();
+
+		for (auto &to : devices) {
+			int to_channel;
+			if (setNumber(to, to_channel)) {
+
+				json_message.set_to_channel(to_channel);
+				transmitUDPMessage(json_message);
+			} else {
+
+				json_message.set_to_name(to.c_str());
+				transmitUDPMessage(json_message);
+			}
+		}
     }
 
 

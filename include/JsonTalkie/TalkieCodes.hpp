@@ -36,6 +36,8 @@ https://github.com/ruiseixasm/JsonMidiPlayer
 #define TALKIE_RECOVERY_TTL 500		///< The maximum time to live of the recoverable message (half a second)
 #define MAXIMUM_CONSECUTIVE_ERRORS 3		///< The maximum number of subsequent errors able to be triggered
 
+#define TALKIE_UDP_PORT 5005
+
 
 /**
  * @struct TalkieCodes

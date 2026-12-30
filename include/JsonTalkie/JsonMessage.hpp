@@ -38,6 +38,7 @@ https://github.com/ruiseixasm/JsonMidiPlayer
 #ifndef JSON_MESSAGE_HPP
 #define JSON_MESSAGE_HPP
 
+#include "TalkieUtilities.hpp"
 #include "TalkieCodes.hpp"
 
 // Guaranteed memory safety, constrained / schema-driven JSON protocol
@@ -79,27 +80,6 @@ public:
 	unsigned long _reference_time = millis();
 	#endif
 
-
-	/**
-	 * @brief Returns the number of milliseconds elapsed since the program started.
-	 *
-	 * Emulates the Arduino `millis()` function using the C++ steady clock.
-	 *
-	 * @return A 32-bit unsigned millisecond counter (0-4,294,967,295).
-	 *
-	 * @note The counter wraps around approximately every 49.7 days.
-	 * @note Uses `std::chrono::steady_clock` to ensure monotonic time measurement.
-	 */
-	static uint32_t millis() {
-
-		static const auto start = std::chrono::steady_clock::now();
-
-		return static_cast<uint32_t>(
-			std::chrono::duration_cast<std::chrono::milliseconds>(
-				std::chrono::steady_clock::now() - start
-			).count()
-		);
-	}
 
 private:
 

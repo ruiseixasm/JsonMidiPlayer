@@ -165,7 +165,7 @@ public:
 
 private:
 
-	int validateFile(const nlohmann::json& root) const {
+	static int validateFile(const nlohmann::json& root) {
 
         try {
 			// index the first element, the only one
@@ -328,6 +328,20 @@ private:
 			return 32;
 		}
 		return 0;
+	}
+
+
+	static void removeDuplicates(std::vector<std::string>& devices) {
+
+		std::unordered_set<std::string> seen;
+
+		devices.erase(
+			std::remove_if(devices.begin(), devices.end(),
+				[&seen](const std::string& name) {
+					return !seen.insert(name).second;
+				}),
+			devices.end()
+		);
 	}
 
 

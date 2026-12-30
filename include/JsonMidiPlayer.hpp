@@ -359,7 +359,7 @@ private:
 
 	TalkieDevices* findTalkieDevices(const nlohmann::json &json_device_names) {
 		
-		const auto json_devices_set = json_device_names.get<std::unordered_set<std::string>>();
+		const auto json_devices_set = json_device_names.get<std::vector<std::string>>();
 		for (TalkieDevices& devices : existing_talkie_devices) {
 			if (devices.getDevices() == json_devices_set) return &devices;
 		}

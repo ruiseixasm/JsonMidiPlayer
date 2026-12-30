@@ -40,12 +40,12 @@ class TalkiePin;
 
 class TalkieDevices {
     private:
-        const std::unordered_set<std::string> devices;
+        const std::vector<std::string> devices;	// Has to retain order
         const bool verbose;
         bool online = false;
     
     public:
-        TalkieDevices(std::unordered_set<std::string> devices, bool verbose = false)
+        TalkieDevices(std::vector<std::string> devices, bool verbose = false)
                     : devices(devices), verbose(verbose) { }
     
         // Move constructor
@@ -58,7 +58,7 @@ class TalkieDevices {
         TalkieDevices &operator=(const TalkieDevices &) = delete;
 
 
-		const std::unordered_set<std::string>& getDevices() const {
+		const std::vector<std::string>& getDevices() const {
 			return devices;
 		}
 

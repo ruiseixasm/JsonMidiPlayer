@@ -404,7 +404,7 @@ private:
 		unsigned char data_byte_1;
 		unsigned char data_byte_2;
 
-		// Where the Midi message is set
+		// Where the Midi message_type is set
 		switch (message_action) {
 			case action_note_off:
 			case action_note_on:
@@ -543,7 +543,8 @@ private:
 						// Create an API with the default API
 						try
 						{
-							std::string message = jsonPlaylistItem["talkie_message"]["message"];
+							std::string message_type = jsonPlaylistItem["talkie_message"]["message_type"];
+							TalkieMessage talkie_message;
 
 							const auto& pb = jsonPlaylistItem.at("position_beats");
 							int32_t position_beats_num = pb.at(0).get<int32_t>();
@@ -555,14 +556,40 @@ private:
 
 							auto* talkiePins = &clockedTalkiePins;
 
-							if (message == "on") {
-																
-        						std::cout << "\t\tMessage ON" << std::endl;
-							} else if (message == "off") {
-
+							if (message_type == "off" && talkie_pins_list_selected != nullptr) {
+								talkiePins = talkie_pins_list_selected;
+								if (talkiePins == &prerollTalkiePins) {
+									if (position_beats_num > 0) {
+										position_beats_num = 0;
+									} else {
+										position_beats_num = -position_beats_num;
+									}
+								}
         						std::cout << "\t\tMessage OFF" << std::endl;
+							} else if (position_beats_num < 0) {
+								if (position_beats_num == INT32_MIN) {
+									continue;
+								}
+								talkiePins = &prerollTalkiePins;
+								position_beats_num = -position_beats_num;
 							}
 							
+							// After the note on it always comes the respective note Off
+							if (message_type == "off") {
+								toggle_on_pin = &(talkiePins->back());
+							}
+
+							// `emplace_back` is faster than `push_back` because avoids an extra copy
+							talkiePins->emplace_back(
+								static_cast<uint32_t>(position_beats_num), static_cast<uint32_t>(position_beats_den),
+								last_called_talkie_devices, talkie_message
+							);
+
+							// After the note on it always comes the respective note Off
+							if (message_type == "off") {
+								toggle_on_pin->setToggleOffPin( &(talkiePins->back()) );
+							}
+
 							play_reporting.total_incorrect--;    // Cancels out the initial ++ increase at the beginning of the for loop
 							play_reporting.total_validated++;
 						}

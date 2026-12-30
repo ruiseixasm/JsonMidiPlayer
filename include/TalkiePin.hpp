@@ -26,7 +26,7 @@ https://github.com/ruiseixasm/JsonMidiPlayer
 class TalkiePin : public PlayerPin {
 
 private:
-    TalkieDevices * const talkie_device = nullptr;
+    TalkieDevices * const talkie_devices = nullptr;
 	TalkieMessage talkie_message;
 
 	// Links to the respective Note Off and note status as removed or not
@@ -41,10 +41,10 @@ public:
 
 
     // Pin constructor from position_beats (num, den)
-    TalkiePin(uint32_t num, uint32_t den, TalkieDevices* talkie_device,
+    TalkiePin(uint32_t num, uint32_t den, TalkieDevices* talkie_devices,
         const TalkieMessage& json_talkie_message, const unsigned char priority = 0xFF)
             : PlayerPin(getTicksFromBeats(num, den), priority),
-            talkie_device(talkie_device),
+            talkie_devices(talkie_devices),
             talkie_message(json_talkie_message)
         { }
 
@@ -52,20 +52,20 @@ public:
     // Pin copy constructor
 	TalkiePin(const TalkiePin& other)
 		: PlayerPin(other),
-		talkie_device(other.talkie_device),     // Copy the pointer to the TalkieDevices
+		talkie_devices(other.talkie_devices),     // Copy the pointer to the TalkieDevices
 		talkie_message(other.talkie_message), 	// Copy the talkie_message vector
 		toggle_off_pin(other.toggle_off_pin)
 	{ }
 	
 
     TalkieDevices *getTalkieDevice() const {
-        return talkie_device;
+        return talkie_devices;
     }
 
 
     void pluckTooth() {
-		if (talkie_device != nullptr) {
-			talkie_device->sendMessage(talkie_message);
+		if (talkie_devices != nullptr) {
+			talkie_devices->sendMessage(talkie_message);
 		}
 	}
 
@@ -91,7 +91,7 @@ public:
 
 
     TalkieDevices * const getDevice() const {
-        return this->talkie_device;
+        return this->talkie_devices;
     }
 
 	

@@ -342,9 +342,14 @@ private:
 
 				// Keeps the last called device in the JsonMidiPlayer file
 				MidiDevice* last_called_midi_device = nullptr;
-				// Keeps track of the last Midi Note On pin
-				std::list<MidiPin> *last_midi_pins = nullptr;
+				TalkieDevice* last_called_talkie_device = nullptr;
+				// Keeps track of pre-roll or clocked list being used
+				std::list<MidiPin> *midi_pins_list_selected = nullptr;
+				std::list<TalkiePin> *talkie_pins_list_selected = nullptr;
+				// Keeps track of the last Note On or Toggle On pin
 				MidiPin* note_on_pin = nullptr;
+				TalkiePin* toggle_on_pin = nullptr;
+
 				// Just the declarations, no need to set them
 				unsigned char data_byte_1;
 				unsigned char data_byte_2;
@@ -373,9 +378,9 @@ private:
 
 							auto* midiPins = &clockedMidiPins;
 
-							if (message_action == action_note_off && last_midi_pins != nullptr) {
+							if (message_action == action_note_off && midi_pins_list_selected != nullptr) {
 								// Note Off always comes next to Note On in the playlist (in sequence)
-								midiPins = last_midi_pins;
+								midiPins = midi_pins_list_selected;
 								if (midiPins == &prerollMidiPins) {
 									if (position_beats_num > 0) {
 										position_beats_num = 0;
@@ -391,7 +396,7 @@ private:
 								midiPins = &prerollMidiPins;
 								position_beats_num = -position_beats_num;
 							}
-							last_midi_pins = midiPins;
+							midi_pins_list_selected = midiPins;
 
 							// Where the Midi message is set
 							switch (message_action) {

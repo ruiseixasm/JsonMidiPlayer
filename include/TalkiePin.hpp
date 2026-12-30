@@ -81,7 +81,7 @@ public:
     }
 
 
-    TalkieDevices * const getDevice() const {
+    TalkieDevices * const getDevices() const {
         return this->talkie_devices;
     }
 

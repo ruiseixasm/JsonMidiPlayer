@@ -839,6 +839,29 @@ private:
 		}
 	}
 
+	
+	void sanitizeTalkiePins(std::list<TalkiePin>& talkiePins) {
+
+		clockedTalkiePins.sort();	// Makes sure pins are sorted first
+
+		// remove redundant pins
+		for (auto pin_it = talkiePins.begin(); pin_it != talkiePins.end(); ) {
+
+			// Auxiliary variables
+			TalkiePin &pluck_pin = *pin_it;	// Just an handy conversion
+			TalkieDevices* pluck_devices = pluck_pin.getDevices();
+
+			// Starts by removing any pin WITHOUT a Pluck Device (Safe Code)
+			if (pluck_devices == nullptr) {
+				pin_it = talkiePins.erase(pin_it);
+				++(play_reporting.total_redundant);
+				++(play_reporting.total_unconnected);
+				continue;	// Applies to the `for` loop (`switch` has no `continue`)
+			}
+		}
+	}
+
+	
 public:
 
 	void preparePins() {
@@ -863,6 +886,7 @@ public:
 
 		sanitizeMidiPins(clockedMidiPins);
 
+
 		if (!prerollTalkiePins.empty()) {
 
 			prerollTalkiePins.sort();	// Makes sure pins are sorted first
@@ -873,7 +897,11 @@ public:
 			for (auto& pin : prerollTalkiePins) {
 				pin.setPositionTicks(max_position - pin.getPositionTicks());
 			}
+
+			sanitizeTalkiePins(prerollTalkiePins);	// Already includes `sort()`
 		}
+
+		sanitizeTalkiePins(clockedTalkiePins);
 
 		#ifdef DEBUGGING
 		debugging_now = std::chrono::steady_clock::now();

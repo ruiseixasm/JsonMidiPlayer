@@ -28,20 +28,37 @@ https://github.com/ruiseixasm/JsonMidiPlayer
 #include <nlohmann/json.hpp>    // Include the JSON library
 
 
+
+enum MessageType : uint8_t {
+	TALKIE_MT_ON,
+	TALKIE_MT_OFF,
+	TALKIE_MT_SET
+};
+
+
 struct TalkieMessage {
 	std::string action;
-	int value = -1;
+	int action_index = -1;
+	MessageType message_type = MessageType::TALKIE_MT_ON;
+	int channel_0 = 0;
+	int value = 0;
 
 
+	// Restoring the default constructor
 	TalkieMessage() = default;
 
+	
+    TalkieMessage(const std::string& action, MessageType message_type, int channel_0, int value)
+        : action(action), message_type(message_type), channel_0(channel_0), value(value) {}
 
-    TalkieMessage(const std::string& action, int value)
-        : action(action), value(value) {}
+
+    TalkieMessage(int action_index, MessageType message_type, int channel_0, int value)
+        : action_index(action_index), message_type(message_type), channel_0(channel_0), value(value) {}
 
 
-    TalkieMessage(const std::string& action)
-        : action(action), value(-1) {}
+	void setMessageType(MessageType message_type) {
+		this->message_type = message_type;
+	}
 };
 
 

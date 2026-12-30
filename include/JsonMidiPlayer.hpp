@@ -554,7 +554,7 @@ private:
 						// Create an API with the default API
 						try
 						{
-							std::string message_type = jsonPlaylistItem["talkie_message"]["message"];
+							std::string message = jsonPlaylistItem["talkie_message"]["message"];
 
 							const auto& pb = jsonPlaylistItem.at("position_beats");
 							int32_t position_beats_num = pb.at(0).get<int32_t>();
@@ -566,7 +566,7 @@ private:
 
 							auto* talkiePins = &clockedTalkiePins;
 
-							if (message_type == "off" && talkie_pins_list_selected != nullptr) {
+							if (message == "off" && talkie_pins_list_selected != nullptr) {
 								talkiePins = talkie_pins_list_selected;
 								if (talkiePins == &prerollTalkiePins) {
 									if (position_beats_num > 0) {
@@ -584,13 +584,14 @@ private:
 							}
 
 							#ifdef DEBUGGING
-							std::cout << "\t\tTalkie message type: " << message_type << std::endl;
+							std::cout << "\t\tTalkie message type: " << message << std::endl;
 							#endif
 
 							// After the note on it always comes the respective note Off
-							if (message_type == "off") {
+							if (message == "off") {
 								toggle_on_pin = &(talkiePins->back());
-								TalkieMessage talkie_message{ toggle_on_pin->getAction() };
+								TalkieMessage talkie_message{ toggle_on_pin->getMessage() };
+								talkie_message.setMessageType(MessageType::TALKIE_MT_OFF);
 
 								// `emplace_back` is faster than `push_back` because avoids an extra copy
 								talkiePins->emplace_back(
@@ -602,16 +603,40 @@ private:
 								toggle_on_pin->setToggleOffPin( &(talkiePins->back()) );
 
 							} else {
-								TalkieMessage talkie_message{
-									jsonPlaylistItem["talkie_message"]["action"],
-									jsonPlaylistItem["talkie_message"]["value"]
-								};
+								MessageType message_type = MessageType::TALKIE_MT_ON;
+								if (message == "set") {
+									message_type = MessageType::TALKIE_MT_SET;
+								}
 
-								// `emplace_back` is faster than `push_back` because avoids an extra copy
-								talkiePins->emplace_back(
-									static_cast<uint32_t>(position_beats_num), static_cast<uint32_t>(position_beats_den),
-									last_called_talkie_devices, talkie_message, 0xFF
-								);
+								const auto& action = jsonPlaylistItem["talkie_message"]["action"];
+								if (action.is_number_integer()) {
+									TalkieMessage talkie_message{
+										action.get<int>(),
+										message_type,
+										jsonPlaylistItem["talkie_message"]["channel_0"],
+										jsonPlaylistItem["talkie_message"]["value"]
+									};
+
+									// `emplace_back` is faster than `push_back` because avoids an extra copy
+									talkiePins->emplace_back(
+										static_cast<uint32_t>(position_beats_num), static_cast<uint32_t>(position_beats_den),
+										last_called_talkie_devices, talkie_message, 0xFF
+									);
+								}
+								else if (action.is_string()) {
+									TalkieMessage talkie_message{
+										action.get<std::string>(),
+										message_type,
+										jsonPlaylistItem["talkie_message"]["channel_0"],
+										jsonPlaylistItem["talkie_message"]["value"]
+									};
+
+									// `emplace_back` is faster than `push_back` because avoids an extra copy
+									talkiePins->emplace_back(
+										static_cast<uint32_t>(position_beats_num), static_cast<uint32_t>(position_beats_den),
+										last_called_talkie_devices, talkie_message, 0xFF
+									);
+								}
 							}
 
 							play_reporting.total_incorrect--;    // Cancels out the initial ++ increase at the beginning of the for loop

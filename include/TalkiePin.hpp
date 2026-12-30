@@ -71,18 +71,18 @@ public:
 	}
 
 
-    TalkieMessage getMessage() const {
-        return this->talkie_message; // Returns a copy
+    const TalkieMessage& getMessage() const {
+        return talkie_message; // Returns a copy
     }
 
 
     std::string getAction() const {
-        return this->talkie_message.action;
+        return talkie_message.action;
     }
 
 
     TalkieDevices * const getDevices() const {
-        return this->talkie_devices;
+        return talkie_devices;
     }
 
 	

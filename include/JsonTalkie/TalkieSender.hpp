@@ -113,8 +113,10 @@ private:
 			json_message.set_action_index(message.action_index);
 		}
 		json_message.set_nth_value_number(0, message.message_type);
-		json_message.set_nth_value_number(1, message.channel_0);
-		json_message.set_nth_value_number(2, message.value);
+		if (message.message_type != MessageType::TALKIE_MT_OFF) {
+			json_message.set_nth_value_number(1, message.channel_0);
+			json_message.set_nth_value_number(2, message.value);
+		}
 		json_message.set_identity();
 
 		for (auto &to : devices) {

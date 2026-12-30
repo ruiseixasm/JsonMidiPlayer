@@ -125,7 +125,7 @@ public:
 
 	}
 
-
+	
 	int readMidiDevices(bool verbose) {
 
         try {
@@ -161,6 +161,8 @@ public:
 		return 0;
 	}
 
+
+private:
 
 	int validateFile(const nlohmann::json& root) {
 
@@ -327,6 +329,8 @@ public:
 		return 0;
 	}
 
+
+public:
 
 	int loadJsonContent(const char* json_str, int bpm, bool verbose) {
 

@@ -32,7 +32,7 @@ struct TalkieMessage {
 	std::string action;
 	int value = 0;
 
-	unsigned char setTalkieMessage(TalkieMessage& talkie_message, const nlohmann::json& json_talkie_message) {
+	unsigned char setTalkieMessage(const nlohmann::json& json_talkie_message) {
 
 		action = json_talkie_message["action"];
 		value = json_talkie_message["value"];

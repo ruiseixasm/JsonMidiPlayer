@@ -574,6 +574,8 @@ private:
 								talkiePins = &prerollTalkiePins;
 								position_beats_num = -position_beats_num;
 							}
+
+							unsigned char priority = talkie_message.setTalkieMessage(jsonPlaylistItem["talkie_message"]);
 							
 							// After the note on it always comes the respective note Off
 							if (message_type == "off") {
@@ -583,7 +585,7 @@ private:
 							// `emplace_back` is faster than `push_back` because avoids an extra copy
 							talkiePins->emplace_back(
 								static_cast<uint32_t>(position_beats_num), static_cast<uint32_t>(position_beats_den),
-								last_called_talkie_devices, talkie_message
+								last_called_talkie_devices, talkie_message, priority
 							);
 
 							// After the note on it always comes the respective note Off

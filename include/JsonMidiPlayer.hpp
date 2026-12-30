@@ -89,6 +89,7 @@ class Player {
 	PlayReporting play_reporting;
 
 	Clocking clocking;
+
     std::vector<MidiDevice> existing_midi_devices;
     std::vector<TalkieDevices> existing_talkie_devices;
 
@@ -330,11 +331,11 @@ private:
 	}
 
 
-	const MidiDevice* findMidiDevice(const nlohmann::json &json_device_names) const {
+	MidiDevice* findMidiDevice(const nlohmann::json &json_device_names) {
 		
 		const auto json_device_vector = json_device_names.get<std::vector<std::string>>();
 		for (const auto device_name : json_device_vector) {
-			for (const MidiDevice& device : existing_midi_devices) {
+			for (MidiDevice& device : existing_midi_devices) {
 				if (device.getName() == device_name) return &device;
 			}
 		}
@@ -342,10 +343,10 @@ private:
 	}
 
 
-	const TalkieDevices* findTalkieDevices(const nlohmann::json &json_device_names) const {
+	TalkieDevices* findTalkieDevices(const nlohmann::json &json_device_names) {
 		
 		const auto json_devices_set = json_device_names.get<std::unordered_set<std::string>>();
-		for (const TalkieDevices& devices : existing_talkie_devices) {
+		for (TalkieDevices& devices : existing_talkie_devices) {
 			if (devices.getDevices() == json_devices_set) return &devices;
 		}
 		return nullptr;
@@ -364,10 +365,12 @@ private:
 
 				// Keeps the last called device in the JsonMidiPlayer file
 				MidiDevice* last_called_midi_device = nullptr;
-				TalkieDevices* last_called_talkie_device = nullptr;
+				TalkieDevices* last_called_talkie_devices = nullptr;
+
 				// Keeps track of pre-roll or clocked list being used
 				std::list<MidiPin> *midi_pins_list_selected = nullptr;
 				std::list<TalkiePin> *talkie_pins_list_selected = nullptr;
+
 				// Keeps track of the last Note On or Toggle On pin
 				MidiPin* note_on_pin = nullptr;
 				TalkiePin* toggle_on_pin = nullptr;
@@ -528,34 +531,42 @@ private:
 						// The devices JSON list key
 						nlohmann::json json_device_names = jsonPlaylistItem["devices"];
 
-						last_called_midi_device = nullptr; // No existing device found at start
-						// It's a list of Devices that is given as Device
-						for (std::string device_name : json_device_names) {
+						last_called_talkie_devices = findTalkieDevices(json_device_names);
+
+						if (last_called_talkie_devices == nullptr) {
 							
-							if (devices_by_name.find(device_name) != devices_by_name.end()) {
-								last_called_midi_device = devices_by_name[device_name];	// Device already picked up (repeated ones are skip)
-								goto skip_to_next_item;
-							}
-					
-							for (auto &single_midi_device : existing_midi_devices) {
-								if (single_midi_device.getName().find(device_name) != std::string::npos) {
-									//
-									// Where the Device Port is connected/opened (Main reason for errors)
-									//
-									auto port_opening_start = std::chrono::steady_clock::now();
+							last_called_midi_device = nullptr; // No existing device found at start
+							// It's a list of Devices that is given as Device
+							for (std::string device_name : json_device_names) {
+								
+								if (devices_by_name.find(device_name) != devices_by_name.end()) {
+									last_called_midi_device = devices_by_name[device_name];	// Device already picked up (repeated ones are skip)
+									goto skip_to_next_item;
+								}
+						
+								for (auto &single_midi_device : existing_midi_devices) {
+									if (single_midi_device.getName().find(device_name) != std::string::npos) {
+										//
+										// Where the Device Port is connected/opened (Main reason for errors)
+										//
+										auto port_opening_start = std::chrono::steady_clock::now();
 
-									single_midi_device.openPort();
+										single_midi_device.openPort();
 
-									auto port_opening_finish = std::chrono::steady_clock::now();
-									auto port_processing_time = std::chrono::duration_cast<std::chrono::milliseconds>(port_opening_finish - port_opening_start);
-									play_reporting.ports_opening += port_processing_time.count();
+										auto port_opening_finish = std::chrono::steady_clock::now();
+										auto port_processing_time = std::chrono::duration_cast<std::chrono::milliseconds>(port_opening_finish - port_opening_start);
+										play_reporting.ports_opening += port_processing_time.count();
 
-									devices_by_name[device_name] = &single_midi_device; 
-									last_called_midi_device = &single_midi_device;
+										devices_by_name[device_name] = &single_midi_device; 
+										last_called_midi_device = &single_midi_device;
 
-									goto skip_to_next_item; // For Message devices only the first one found is connected and NOT all of them
+										goto skip_to_next_item; // For Message devices only the first one found is connected and NOT all of them
+									}
 								}
 							}
+						} else {
+							
+							last_called_midi_device = findMidiDevice(json_device_names);
 						}
 					}
 				skip_to_next_item: ;    // Does nothing, just jumps to next item

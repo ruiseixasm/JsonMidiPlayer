@@ -566,7 +566,6 @@ private:
 										position_beats_num = -position_beats_num;
 									}
 								}
-        						std::cout << "\t\tMessage OFF" << std::endl;
 							} else if (position_beats_num < 0) {
 								if (position_beats_num == INT32_MIN) {
 									continue;
@@ -574,6 +573,10 @@ private:
 								talkiePins = &prerollTalkiePins;
 								position_beats_num = -position_beats_num;
 							}
+
+							#ifdef DEBUGGING
+							std::cout << "\t\tTalkie message type: " << message_type << std::endl;
+							#endif
 
 							unsigned char priority = talkie_message.setTalkieMessage(jsonPlaylistItem["talkie_message"]);
 

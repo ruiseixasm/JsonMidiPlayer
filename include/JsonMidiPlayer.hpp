@@ -164,7 +164,7 @@ public:
 
 private:
 
-	int validateFile(const nlohmann::json& root) {
+	int validateFile(const nlohmann::json& root) const {
 
         try {
 			// index the first element, the only one

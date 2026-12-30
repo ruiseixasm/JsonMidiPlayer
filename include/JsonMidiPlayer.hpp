@@ -90,6 +90,7 @@ class Player {
 
 	Clocking clocking;
     std::vector<MidiDevice> existing_midi_devices;
+    std::vector<TalkieDevices> existing_talkie_devices;
 
     std::list<MidiPin> prerollMidiPins;
     std::list<MidiPin> clockedMidiPins;
@@ -329,12 +330,23 @@ private:
 	}
 
 
-	const TalkieDevices* findTalkieDevices(const std::list<TalkieDevices> &talkie_devices, const nlohmann::json &json_device_names) const {
+	const MidiDevice* findMidiDevice(const nlohmann::json &json_device_names) const {
+		
+		const auto json_device_vector = json_device_names.get<std::vector<std::string>>();
+		for (const auto device_name : json_device_vector) {
+			for (const MidiDevice& device : existing_midi_devices) {
+				if (device.getName() == device_name) return &device;
+			}
+		}
+		return nullptr;
+	}
+
+
+	const TalkieDevices* findTalkieDevices(const nlohmann::json &json_device_names) const {
 		
 		const auto json_devices_set = json_device_names.get<std::unordered_set<std::string>>();
-		for (const TalkieDevices& devices : talkie_devices) {
-			const auto devices_set = devices.getDevices();
-			if (devices_set == json_devices_set) return &devices;
+		for (const TalkieDevices& devices : existing_talkie_devices) {
+			if (devices.getDevices() == json_devices_set) return &devices;
 		}
 		return nullptr;
 	}

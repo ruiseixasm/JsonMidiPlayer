@@ -20,6 +20,9 @@ https://github.com/ruiseixasm/JsonMidiPlayer
 #include <cstdint>
 #include <iostream>
 #include <vector>
+#include <array>
+#include <list>
+#include <unordered_set>
 #include <string>
 #include <unordered_map>
 
@@ -35,24 +38,24 @@ struct TalkieMessage {
 class TalkiePin;
 
 
-class TalkieDevice {
+class TalkieDevices {
     private:
-        const std::string to;
+        const std::unordered_set<std::string> devices;
         const bool verbose;
         bool online = false;
     
     public:
-        TalkieDevice(std::string device_name, bool verbose = false)
-                    : to(device_name), verbose(verbose) { }
+        TalkieDevices(std::unordered_set<std::string> devices, bool verbose = false)
+                    : devices(devices), verbose(verbose) { }
     
         // Move constructor
-        TalkieDevice(TalkieDevice &&other) noexcept : 
-                to(std::move(other.to)), verbose(other.verbose),
+        TalkieDevices(TalkieDevices &&other) noexcept : 
+                devices(std::move(other.devices)), verbose(other.verbose),
                 online(other.online) { }
     
         // Delete the copy constructor and copy assignment operator
-        TalkieDevice(const TalkieDevice &) = delete;
-        TalkieDevice &operator=(const TalkieDevice &) = delete;
+        TalkieDevices(const TalkieDevices &) = delete;
+        TalkieDevices &operator=(const TalkieDevices &) = delete;
 
 
         void sendMessage(const TalkieMessage& message) {

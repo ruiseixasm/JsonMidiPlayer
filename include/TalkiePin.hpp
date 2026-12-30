@@ -26,7 +26,7 @@ https://github.com/ruiseixasm/JsonMidiPlayer
 class TalkiePin : public PlayerPin {
 
 private:
-    TalkieDevice * const talkie_device = nullptr;
+    TalkieDevices * const talkie_device = nullptr;
 	TalkieMessage talkie_message;
 
 	// Links to the respective Note Off and note status as removed or not
@@ -34,14 +34,14 @@ private:
 
 public:
     // Pin DEFAULT constructor, no arguments,
-    // needed for emplace and insert of the std::unordered_map inside TalkieDevice class !!
+    // needed for emplace and insert of the std::unordered_map inside TalkieDevices class !!
 	TalkiePin()
 		: PlayerPin(0.0, 0, 0.0, 0xFF)
 	{}
 
 
     // Pin constructor from position_beats (num, den)
-    TalkiePin(uint32_t num, uint32_t den, TalkieDevice* talkie_device,
+    TalkiePin(uint32_t num, uint32_t den, TalkieDevices* talkie_device,
         const TalkieMessage& json_talkie_message, const unsigned char priority = 0xFF)
             : PlayerPin(getTicksFromBeats(num, den), priority),
             talkie_device(talkie_device),
@@ -52,13 +52,13 @@ public:
     // Pin copy constructor
 	TalkiePin(const TalkiePin& other)
 		: PlayerPin(other),
-		talkie_device(other.talkie_device),     // Copy the pointer to the TalkieDevice
+		talkie_device(other.talkie_device),     // Copy the pointer to the TalkieDevices
 		talkie_message(other.talkie_message), 	// Copy the talkie_message vector
 		toggle_off_pin(other.toggle_off_pin)
 	{ }
 	
 
-    TalkieDevice *getTalkieDevice() const {
+    TalkieDevices *getTalkieDevice() const {
         return talkie_device;
     }
 
@@ -90,7 +90,7 @@ public:
     }
 
 
-    TalkieDevice * const getDevice() const {
+    TalkieDevices * const getDevice() const {
         return this->talkie_device;
     }
 

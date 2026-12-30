@@ -28,6 +28,7 @@ https://github.com/ruiseixasm/JsonMidiPlayer
 #include <array>
 #include <vector>
 #include <list>
+#include <unordered_set>
 #include <algorithm>
 #include <cmath>                // For std::round
 #include <cstdlib>
@@ -330,9 +331,9 @@ private:
 	}
 
 
-	TalkiePin* findTalkieDevice(const std::list<TalkieDevice> &talkie_devices, const nlohmann::json &json_device_names) const {
+	TalkiePin* findTalkieDevice(const std::list<TalkieDevices> &talkie_devices, const nlohmann::json &json_device_names) const {
 		
-		for (const TalkieDevice& device : talkie_devices) {
+		for (const TalkieDevices& device : talkie_devices) {
 
 
 		}
@@ -353,7 +354,7 @@ private:
 
 				// Keeps the last called device in the JsonMidiPlayer file
 				MidiDevice* last_called_midi_device = nullptr;
-				TalkieDevice* last_called_talkie_device = nullptr;
+				TalkieDevices* last_called_talkie_device = nullptr;
 				// Keeps track of pre-roll or clocked list being used
 				std::list<MidiPin> *midi_pins_list_selected = nullptr;
 				std::list<TalkiePin> *talkie_pins_list_selected = nullptr;

@@ -329,6 +329,17 @@ private:
 		return 0;
 	}
 
+
+	TalkiePin* findTalkieDevice(const std::list<TalkieDevice> &talkie_devices, const nlohmann::json &json_device_names) const {
+		
+		for (const TalkieDevice& device : talkie_devices) {
+
+
+		}
+
+		return nullptr;
+	}
+
 	
 	int loadPlaylist(const nlohmann::json& root, std::unordered_map<std::string, MidiDevice*>& devices_by_name) {
 

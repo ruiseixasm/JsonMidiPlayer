@@ -580,9 +580,7 @@ private:
 							// After the note on it always comes the respective note Off
 							if (message_type == "off") {
 								toggle_on_pin = &(talkiePins->back());
-
-								TalkieMessage talkie_message = toggle_on_pin->getMessage();	// Does a copy, decoupled to be set on the copy
-								talkie_message.setValue(-1);
+								TalkieMessage talkie_message{ toggle_on_pin->getAction() };
 
 								// `emplace_back` is faster than `push_back` because avoids an extra copy
 								talkiePins->emplace_back(

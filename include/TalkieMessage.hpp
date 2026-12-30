@@ -32,20 +32,16 @@ struct TalkieMessage {
 	std::string action;
 	int value = -1;
 
+
 	TalkieMessage() = default;
 
 
     TalkieMessage(const std::string& action, int value)
         : action(action), value(value) {}
 
-		
+
     TalkieMessage(const std::string& action)
         : action(action), value(-1) {}
-
-
-	void setValue(int value) {
-		this->value = value;
-	}
 };
 
 

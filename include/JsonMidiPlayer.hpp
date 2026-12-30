@@ -127,7 +127,7 @@ public:
         talkie_sender.stop();
     }
 
-	
+
 	int readMidiDevices(bool verbose) {
 
         try {
@@ -932,9 +932,10 @@ public:
 
 		if (!prerollTalkiePins.empty() || !clockedTalkiePins.empty()) {
 
-			// Where `TalkieSender` is started and passed to all Talkie Devices
+			// Start the single TalkieSender
 			talkie_sender.start();
-			
+
+			// Share it with all TalkieDevices
 			for (auto& single_talkie_devices : existing_talkie_devices) {
 				single_talkie_devices.setTalkieSender(&talkie_sender);
 			}

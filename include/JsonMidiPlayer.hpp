@@ -1179,7 +1179,7 @@ public:
 			if (play_reporting.total_generated > 0) {
 				std::cout << "\tTotal generated Midi Messages (included): " << std::setw(10) << play_reporting.total_generated << std::endl;
 			}
-			size_t total_pins = prerollMidiPins.size() + clockedMidiPins.size() + prerollTalkiePins.size() + clockedTalkiePins.size();
+			size_t total_pins = prerollPlayerPins.size() + clockedPlayerPins.size();
 			std::cout << "\tTotal resultant Midi Messages (included): " << std::setw(10) << total_pins << std::endl;
 		}
 	}
@@ -1330,12 +1330,20 @@ public:
 
 		if (verbose) {
 
-			size_t total_pins = prerollMidiPins.size() + clockedMidiPins.size() + prerollTalkiePins.size() + clockedTalkiePins.size();
-			
-			if (!clockedMidiPins.empty()) {	// Avoids division by 0 with `clockedMidiPins.size() == 0`
+			size_t total_pins = prerollPlayerPins.size() + clockedPlayerPins.size();
 
-				for (auto &midi_pin : clockedMidiPins) {
-					auto delay_time_ms = midi_pin.getDelayTime();
+			if (total_pins > 0) {	// Avoids division by 0 with `clockedMidiPins.size() == 0`
+
+				for (auto &player_pin : prerollPlayerPins) {
+					auto delay_time_ms = player_pin->getDelayTime();
+					play_reporting.total_delay += delay_time_ms;
+					if (delay_time_ms > play_reporting.maximum_delay) {
+						play_reporting.maximum_delay = delay_time_ms;
+					}
+				}
+
+				for (auto &player_pin : clockedPlayerPins) {
+					auto delay_time_ms = player_pin->getDelayTime();
 					play_reporting.total_delay += delay_time_ms;
 					if (delay_time_ms > play_reporting.maximum_delay) {
 						play_reporting.maximum_delay = delay_time_ms;
@@ -1343,17 +1351,25 @@ public:
 				}
 
 				play_reporting.minimum_delay = play_reporting.maximum_delay;
-				play_reporting.average_delay = play_reporting.total_delay / clockedMidiPins.size();
+				play_reporting.average_delay = play_reporting.total_delay / total_pins;
 
-				for (auto &midi_pin : clockedMidiPins) {
-					auto delay_time_ms = midi_pin.getDelayTime();
+				for (auto &player_pin : prerollPlayerPins) {
+					auto delay_time_ms = player_pin->getDelayTime();
 					if (delay_time_ms < play_reporting.minimum_delay) {
 						play_reporting.minimum_delay = delay_time_ms;
 					}
 					play_reporting.sd_delay += std::pow(delay_time_ms - play_reporting.average_delay, 2);
 				}
 
-				play_reporting.sd_delay /= clockedMidiPins.size();
+				for (auto &player_pin : clockedPlayerPins) {
+					auto delay_time_ms = player_pin->getDelayTime();
+					if (delay_time_ms < play_reporting.minimum_delay) {
+						play_reporting.minimum_delay = delay_time_ms;
+					}
+					play_reporting.sd_delay += std::pow(delay_time_ms - play_reporting.average_delay, 2);
+				}
+
+				play_reporting.sd_delay /= total_pins;
 				play_reporting.sd_delay = std::sqrt(play_reporting.sd_delay);
 			}
 

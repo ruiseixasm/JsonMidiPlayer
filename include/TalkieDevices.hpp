@@ -17,6 +17,9 @@ https://github.com/ruiseixasm/JsonMidiPlayer
 #ifndef TALKIE_DEVICE_HPP
 #define TALKIE_DEVICE_HPP
 
+#include "TalkieMessage.hpp"
+
+
 #include <cstdint>
 #include <iostream>
 #include <vector>
@@ -25,14 +28,6 @@ https://github.com/ruiseixasm/JsonMidiPlayer
 #include <unordered_set>
 #include <string>
 #include <unordered_map>
-
-
-struct TalkieMessage {
-	int action_id 	= -1;
-	std::string action;
-	int value		= 0;
-	int channel_0 	= 0;
-};
 
 
 class TalkiePin;
@@ -64,11 +59,7 @@ class TalkieDevices {
 
 		
         void sendMessage(const TalkieMessage& message) {
-			if (message.action_id < 0) {
-				std::cout << "\t\tAction: " << message.action << ", Value: " << message.value << std::endl;
-			} else {
-				std::cout << "\t\tAction: " << message.action_id << ", Value: " << message.value << std::endl;
-			}
+			std::cout << "\t\tAction: " << message.action << ", Value: " << message.value << std::endl;
 			// if (opened_port) {
 			// 	midiOut.sendMessage(midi_message);
 			// }

@@ -18,6 +18,7 @@ https://github.com/ruiseixasm/JsonMidiPlayer
 #define TALKIE_PIN_HPP
 
 #include "JsonMidiPlayer_constants.hpp"
+#include "TalkieMessage.hpp"
 #include "TalkieDevices.hpp"
 #include "PlayerPin.hpp"
 
@@ -72,16 +73,6 @@ public:
 
     TalkieMessage getMessage() const {
         return this->talkie_message; // Returns a copy
-    }
-
-
-    int getChannel() const {
-        return this->talkie_message.channel_0;
-    }
-
-
-    int getActionId() const {
-        return this->talkie_message.action_id;
     }
 
 

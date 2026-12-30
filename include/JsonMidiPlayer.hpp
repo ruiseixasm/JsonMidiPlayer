@@ -18,6 +18,7 @@ https://github.com/ruiseixasm/JsonMidiPlayer
 
 #include "MidiDevice.hpp"
 #include "MidiPin.hpp"
+#include "TalkieMessage.hpp"
 #include "TalkieDevices.hpp"
 #include "TalkiePin.hpp"
 #include "TempoClocking.hpp"
@@ -434,7 +435,7 @@ private:
 		}
 		return messagePriority(message_action, data_byte_1);				
 	}
-	
+
 
 	
 	int loadPlaylist(const nlohmann::json& root, std::unordered_map<std::string, MidiDevice*>& midi_devices_by_name) {

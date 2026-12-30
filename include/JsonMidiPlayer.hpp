@@ -331,24 +331,23 @@ private:
 	}
 
 
-	static void removeDuplicates(std::vector<std::string>& devices) {
+	static void removeDuplicates(std::vector<std::string>& device_names) {
 
 		std::unordered_set<std::string> seen;
 
-		devices.erase(
-			std::remove_if(devices.begin(), devices.end(),
+		device_names.erase(
+			std::remove_if(device_names.begin(), device_names.end(),
 				[&seen](const std::string& name) {
 					return !seen.insert(name).second;
 				}),
-			devices.end()
+			device_names.end()
 		);
 	}
 
 
-	MidiDevice* findMidiDevice(const nlohmann::json &json_device_names) {
+	MidiDevice* findMidiDevice(const std::vector<std::string> &unique_name_devices) {
 		
-		const auto json_device_vector = json_device_names.get<std::vector<std::string>>();
-		for (const auto device_name : json_device_vector) {
+		for (const auto device_name : unique_name_devices) {
 			for (MidiDevice& device : existing_midi_devices) {
 				if (device.getName() == device_name) return &device;
 			}
@@ -357,11 +356,10 @@ private:
 	}
 
 
-	TalkieDevices* findTalkieDevices(const nlohmann::json &json_device_names) {
+	TalkieDevices* findTalkieDevices(const std::vector<std::string> &unique_name_devices) {
 		
-		const auto json_devices_set = json_device_names.get<std::vector<std::string>>();
 		for (TalkieDevices& devices : existing_talkie_devices) {
-			if (devices.getDevices() == json_devices_set) return &devices;
+			if (devices.getDevices() == unique_name_devices) return &devices;
 		}
 		return nullptr;
 	}
@@ -544,8 +542,10 @@ private:
 
 						// The devices JSON list key
 						nlohmann::json json_device_names = jsonPlaylistItem["devices"];
+        				std::vector<std::string> unique_name_devices = json_device_names.get<std::vector<std::string>>();
+						removeDuplicates(unique_name_devices);
 
-						last_called_talkie_devices = findTalkieDevices(json_device_names);
+						last_called_talkie_devices = findTalkieDevices(unique_name_devices);
 
 						if (last_called_talkie_devices == nullptr) {
 							
@@ -580,7 +580,7 @@ private:
 							}
 						} else {
 							
-							last_called_midi_device = findMidiDevice(json_device_names);
+							last_called_midi_device = findMidiDevice(unique_name_devices);
 						}
 					}
 				skip_to_next_item: ;    // Does nothing, just jumps to next item

@@ -848,8 +848,12 @@ private:
 
 		clockedTalkiePins.sort();	// Makes sure pins are sorted first
 
+        #ifdef DEBUGGING
+        std::cout << "\t\tSanitizing Talkie pins" << std::endl;
+        #endif
+
 		// remove redundant pins
-		for (auto pin_it = talkiePins.begin(); pin_it != talkiePins.end(); ) {
+		for (auto pin_it = talkiePins.begin(); pin_it != talkiePins.end(); ++pin_it) {
 
 			// Auxiliary variables
 			TalkiePin &pluck_pin = *pin_it;	// Just an handy conversion
@@ -863,6 +867,10 @@ private:
 				continue;	// Applies to the `for` loop (`switch` has no `continue`)
 			}
 		}
+		
+        #ifdef DEBUGGING
+        std::cout << "\t\tSanitized Talkie pins" << std::endl;
+        #endif
 	}
 
 

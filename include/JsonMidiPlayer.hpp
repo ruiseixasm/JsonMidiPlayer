@@ -333,7 +333,7 @@ private:
 		
 		const auto json_devices_set = json_device_names.get<std::unordered_set<std::string>>();
 		for (const TalkieDevices& devices : talkie_devices) {
-			const std::unordered_set<std::string> devices_set = devices.getDevices();
+			const auto devices_set = devices.getDevices();
 			if (devices_set == json_devices_set) return &devices;
 		}
 		return nullptr;

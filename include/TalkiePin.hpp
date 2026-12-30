@@ -18,7 +18,7 @@ https://github.com/ruiseixasm/JsonMidiPlayer
 #define TALKIE_PIN_HPP
 
 #include "JsonMidiPlayer_constants.hpp"
-#include "TalkieDevice.hpp"
+#include "TalkieDevices.hpp"
 #include "PlayerPin.hpp"
 
 

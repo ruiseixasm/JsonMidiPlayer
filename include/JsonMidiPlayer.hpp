@@ -18,7 +18,7 @@ https://github.com/ruiseixasm/JsonMidiPlayer
 
 #include "MidiDevice.hpp"
 #include "MidiPin.hpp"
-#include "TalkieDevice.hpp"
+#include "TalkieDevices.hpp"
 #include "TalkiePin.hpp"
 #include "TempoClocking.hpp"
 

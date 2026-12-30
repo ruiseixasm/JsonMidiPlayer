@@ -390,11 +390,10 @@ private:
 	}
 
 	
-	TalkieDevices* getTalkieDevices(const std::vector<std::string> &unique_name_devices) {
+	TalkieDevices* getTalkieDevices(const std::vector<std::string> &unique_name_devices, bool verbose) {
 		
-
-
-		return nullptr;
+        existing_talkie_devices.push_back(TalkieDevices(unique_name_devices, verbose));   // The object is copied
+		return &(existing_talkie_devices.back());
 	}
 
 
@@ -446,7 +445,7 @@ private:
 
 
 	
-	int loadPlaylist(const nlohmann::json& root, std::unordered_map<std::string, MidiDevice*>& midi_devices_by_name) {
+	int loadPlaylist(const nlohmann::json& root, std::unordered_map<std::string, MidiDevice*>& midi_devices_by_name, bool verbose) {
 
         try {
 			const auto& jsonData = root.at(0);
@@ -628,7 +627,7 @@ private:
 						if (last_called_talkie_devices == nullptr) {
 							
 							last_called_midi_device = getMidiDevice(unique_name_devices, midi_devices_by_name);
-							last_called_talkie_devices = getTalkieDevices(unique_name_devices);
+							last_called_talkie_devices = getTalkieDevices(unique_name_devices, verbose);
 						} else {
 							
 							last_called_midi_device = findMidiDevice(unique_name_devices);
@@ -669,7 +668,7 @@ public:
 			int clocking_error = loadClocking(root, bpm, midi_devices_by_name);
 			if (clocking_error) return clocking_error;
 
-			int playlist_error = loadPlaylist(root, midi_devices_by_name);
+			int playlist_error = loadPlaylist(root, midi_devices_by_name, verbose);
 			if (playlist_error) return playlist_error;
 
         } catch (const nlohmann::json::parse_error& e) {

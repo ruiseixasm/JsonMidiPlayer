@@ -18,7 +18,7 @@ https://github.com/ruiseixasm/JsonMidiPlayer
 #define TALKIE_DEVICE_HPP
 
 #include "TalkieMessage.hpp"
-#include "TalkieSender.hpp"
+#include "JsonTalkie/TalkieSender.hpp"
 
 
 #include <cstdint>

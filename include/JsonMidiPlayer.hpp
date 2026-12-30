@@ -79,6 +79,9 @@ struct PlayReporting {
 
 class Player {
 
+	// If both are members of the same class,
+	// declare talkie_sender before existing_talkie_devices.
+	// C++ destroys members in reverse declaration order.
 	TalkieSender talkie_sender;
 
 	std::chrono::steady_clock::time_point data_processing_start;

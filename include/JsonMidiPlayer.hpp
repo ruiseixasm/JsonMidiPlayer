@@ -79,6 +79,8 @@ struct PlayReporting {
 
 class Player {
 
+	TalkieSender talkie_sender;
+
 	std::chrono::steady_clock::time_point data_processing_start;
 	PlayReporting play_reporting;
 
@@ -119,6 +121,11 @@ public:
 		#endif
 
 	}
+
+
+    ~Player() {
+        talkie_sender.stop();
+    }
 
 	
 	int readMidiDevices(bool verbose) {
@@ -922,6 +929,16 @@ public:
 		}
 
 		sanitizeTalkiePins(clockedTalkiePins);
+
+		if (!prerollTalkiePins.empty() || !clockedTalkiePins.empty()) {
+
+			// Where `TalkieSender` is started and passed to all Talkie Devices
+			talkie_sender.start();
+			
+			for (auto& single_talkie_devices : existing_talkie_devices) {
+				single_talkie_devices.setTalkieSender(&talkie_sender);
+			}
+		}
 
 		#ifdef DEBUGGING
 		debugging_now = std::chrono::steady_clock::now();

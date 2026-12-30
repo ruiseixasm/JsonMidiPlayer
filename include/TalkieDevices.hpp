@@ -65,7 +65,7 @@ class TalkieDevices {
 
 		
         void sendMessage(const TalkieMessage& message) {
-			std::cout << "\t\tAction: " << message.action << ", Value: " << message.value << std::endl;
+			// std::cout << "\t\tAction: " << message.action << ", Value: " << message.value << std::endl;
 			if (talkie_sender != nullptr) {
 				talkie_sender->sendTalkieMessage(devices, message);
 			}

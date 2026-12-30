@@ -107,13 +107,14 @@ private:
 		JsonMessage json_message(MessageValue::TALKIE_MSG_CALL, BroadcastValue::TALKIE_BC_REMOTE);
 		json_message.set_no_reply();
 
-		int index;
-		if (setNumber(message.action, index)) {
-			json_message.set_action_index(index);
-		} else {
+		if (message.action_index < 0) {
 			json_message.set_action_name(message.action.c_str());
+		} else {	// Action by index
+			json_message.set_action_index(message.action_index);
 		}
-		json_message.set_nth_value_number(0, message.value);
+		json_message.set_nth_value_number(0, message.message_type);
+		json_message.set_nth_value_number(1, message.channel_0);
+		json_message.set_nth_value_number(2, message.value);
 		json_message.set_identity();
 
 		for (auto &to : devices) {

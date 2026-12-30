@@ -329,29 +329,10 @@ private:
 		return 0;
 	}
 
-
-public:
-
-	int loadJsonContent(const char* json_str, int bpm, bool verbose) {
-
-        if (verbose) std::cout << "Devices connected:" << std::endl;
-
-        data_processing_start = std::chrono::steady_clock::now();
+	
+	int loadPlaylist(const nlohmann::json& root, std::unordered_map<std::string, MidiDevice*>& devices_by_name) {
 
         try {
-
-			nlohmann::json root = nlohmann::json::parse(json_str);
-
-			int validation_error = validateFile(root);
-			if (validation_error) return validation_error;
-
-			// Dictionary where the key is a JSON list
-			std::unordered_map<std::string, MidiDevice*> devices_by_name;
-			
-			int clocking_error = loadClocking(root, bpm, devices_by_name);
-			if (clocking_error) return clocking_error;
-
-
 			const auto& jsonData = root.at(0);
 			nlohmann::json jsonFilePlaylist;
 			jsonFilePlaylist = jsonData["playlist"];
@@ -557,6 +538,38 @@ public:
 				std::cerr << "[ERROR] JSON file is empty" << std::endl;
 				return 30;
 			}
+		} catch (const nlohmann::json::parse_error& e) {
+            std::cerr << "[ERROR] JSON parse error: " << e.what() << std::endl;
+			return 32;
+		}
+		return 0;
+	}
+
+
+public:
+
+	int loadJsonContent(const char* json_str, int bpm, bool verbose) {
+
+        if (verbose) std::cout << "Devices connected:" << std::endl;
+
+        data_processing_start = std::chrono::steady_clock::now();
+
+        try {
+
+			nlohmann::json root = nlohmann::json::parse(json_str);
+
+			int validation_error = validateFile(root);
+			if (validation_error) return validation_error;
+
+			// Dictionary where the key is a JSON list
+			std::unordered_map<std::string, MidiDevice*> devices_by_name;
+			
+			int clocking_error = loadClocking(root, bpm, devices_by_name);
+			if (clocking_error) return clocking_error;
+
+			int playlist_error = loadPlaylist(root, devices_by_name);
+			if (playlist_error) return playlist_error;
+
         } catch (const nlohmann::json::parse_error& e) {
             std::cerr << "[ERROR] JSON parse error: " << e.what() << std::endl;
 			return 32;

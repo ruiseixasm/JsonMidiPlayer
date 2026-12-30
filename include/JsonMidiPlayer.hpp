@@ -389,6 +389,14 @@ private:
 		return nullptr;
 	}
 
+	
+	TalkieDevices* getTalkieDevices(const std::vector<std::string> &unique_name_devices) {
+		
+
+
+		return nullptr;
+	}
+
 
 	TalkieDevices* findTalkieDevices(const std::vector<std::string> &unique_name_devices) {
 		
@@ -620,6 +628,7 @@ private:
 						if (last_called_talkie_devices == nullptr) {
 							
 							last_called_midi_device = getMidiDevice(unique_name_devices, midi_devices_by_name);
+							last_called_talkie_devices = getTalkieDevices(unique_name_devices);
 						} else {
 							
 							last_called_midi_device = findMidiDevice(unique_name_devices);

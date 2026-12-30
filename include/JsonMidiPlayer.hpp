@@ -544,7 +544,7 @@ private:
 						// Create an API with the default API
 						try
 						{
-							std::string message_type = jsonPlaylistItem["talkie_message"]["message_type"];
+							std::string message_type = jsonPlaylistItem["talkie_message"]["message"];
 							TalkieMessage talkie_message;
 
 							const auto& pb = jsonPlaylistItem.at("position_beats");
@@ -575,11 +575,12 @@ private:
 								position_beats_num = -position_beats_num;
 							}
 
-							unsigned char priority = talkie_message.setTalkieMessage(jsonPlaylistItem["talkie_message"]);
-							
 							// After the note on it always comes the respective note Off
+							unsigned char priority = 0xFF;
 							if (message_type == "off") {
 								toggle_on_pin = &(talkiePins->back());
+							} else {
+								priority = talkie_message.setTalkieMessage(jsonPlaylistItem["talkie_message"]);
 							}
 
 							// `emplace_back` is faster than `push_back` because avoids an extra copy

@@ -30,7 +30,7 @@ https://github.com/ruiseixasm/JsonMidiPlayer
 
 struct TalkieMessage {
 	std::string action;
-	int value = 0;
+	int value = -1;
 
 	unsigned char setTalkieMessage(const nlohmann::json& json_talkie_message) {
 

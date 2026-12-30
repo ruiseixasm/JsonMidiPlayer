@@ -36,6 +36,14 @@ https://github.com/ruiseixasm/JsonMidiPlayer
 #include <nlohmann/json.hpp>    // Include the JSON library
 
 
+
+enum MessageType : uint8_t {
+	TALKIE_MT_ON,
+	TALKIE_MT_OFF,
+	TALKIE_MT_SET
+};
+
+
 class TalkieSender {
 	
 

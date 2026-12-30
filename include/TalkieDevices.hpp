@@ -18,6 +18,7 @@ https://github.com/ruiseixasm/JsonMidiPlayer
 #define TALKIE_DEVICE_HPP
 
 #include "TalkieMessage.hpp"
+#include "TalkieSender.hpp"
 
 
 #include <cstdint>
@@ -36,8 +37,8 @@ class TalkiePin;
 class TalkieDevices {
     private:
         const std::vector<std::string> devices;	// Has to retain order
+        TalkieSender* talkie_sender = nullptr;	// Just a shared reference to the single UDP sender
         const bool verbose;
-        bool online = false;
     
     public:
         TalkieDevices(std::vector<std::string> devices, bool verbose = false)
@@ -45,8 +46,8 @@ class TalkieDevices {
     
         // Move constructor
         TalkieDevices(TalkieDevices &&other) noexcept : 
-                devices(std::move(other.devices)), verbose(other.verbose),
-                online(other.online) { }
+                devices(std::move(other.devices)), verbose(other.verbose)
+                { }
     
         // Delete the copy constructor and copy assignment operator
         TalkieDevices(const TalkieDevices &) = delete;
@@ -60,9 +61,9 @@ class TalkieDevices {
 		
         void sendMessage(const TalkieMessage& message) {
 			std::cout << "\t\tAction: " << message.action << ", Value: " << message.value << std::endl;
-			// if (opened_port) {
-			// 	midiOut.sendMessage(midi_message);
-			// }
+			if (talkie_sender != nullptr) {
+				talkie_sender->sendTalkieMessage(devices, message);
+			}
 		}
     };
 

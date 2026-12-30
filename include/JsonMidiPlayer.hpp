@@ -197,7 +197,7 @@ private:
 	}
 
 
-	int loadClocking(const nlohmann::json& root, int bpm, std::unordered_map<std::string, MidiDevice*>& devices_by_name) {
+	int loadClocking(const nlohmann::json& root, int bpm, std::unordered_map<std::string, MidiDevice*>& midi_devices_by_name) {
 
         try {
 			nlohmann::json jsonFileClocking;
@@ -259,7 +259,7 @@ private:
 
 								if (single_midi_device.getName().find(json_device_name) != std::string::npos) {
 
-									devices_by_name[json_device_name] = &single_midi_device;
+									midi_devices_by_name[json_device_name] = &single_midi_device;
 
 									//
 									// Where the Device Port is connected/opened (Main reason for errors)
@@ -365,7 +365,7 @@ private:
 	}
 
 	
-	int loadPlaylist(const nlohmann::json& root, std::unordered_map<std::string, MidiDevice*>& devices_by_name) {
+	int loadPlaylist(const nlohmann::json& root, std::unordered_map<std::string, MidiDevice*>& midi_devices_by_name) {
 
         try {
 			const auto& jsonData = root.at(0);
@@ -553,8 +553,8 @@ private:
 							// It's a list of Devices that is given as Device
 							for (std::string device_name : json_device_names) {
 								
-								if (devices_by_name.find(device_name) != devices_by_name.end()) {
-									last_called_midi_device = devices_by_name[device_name];	// Device already picked up (repeated ones are skip)
+								if (midi_devices_by_name.find(device_name) != midi_devices_by_name.end()) {
+									last_called_midi_device = midi_devices_by_name[device_name];	// Device already picked up (repeated ones are skip)
 									goto skip_to_next_item;
 								}
 						
@@ -571,7 +571,7 @@ private:
 										auto port_processing_time = std::chrono::duration_cast<std::chrono::milliseconds>(port_opening_finish - port_opening_start);
 										play_reporting.ports_opening += port_processing_time.count();
 
-										devices_by_name[device_name] = &single_midi_device; 
+										midi_devices_by_name[device_name] = &single_midi_device; 
 										last_called_midi_device = &single_midi_device;
 
 										goto skip_to_next_item; // For Message devices only the first one found is connected and NOT all of them
@@ -613,13 +613,13 @@ public:
 			int validation_error = validateFile(root);
 			if (validation_error) return validation_error;
 
-			// Dictionary where the key is a JSON list
-			std::unordered_map<std::string, MidiDevice*> devices_by_name;
+			// Dictionary where the key is a JSON list (Due to Clocking midi messages)
+			std::unordered_map<std::string, MidiDevice*> midi_devices_by_name;
 			
-			int clocking_error = loadClocking(root, bpm, devices_by_name);
+			int clocking_error = loadClocking(root, bpm, midi_devices_by_name);
 			if (clocking_error) return clocking_error;
 
-			int playlist_error = loadPlaylist(root, devices_by_name);
+			int playlist_error = loadPlaylist(root, midi_devices_by_name);
 			if (playlist_error) return playlist_error;
 
         } catch (const nlohmann::json::parse_error& e) {

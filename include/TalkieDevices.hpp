@@ -58,6 +58,11 @@ class TalkieDevices {
 			return devices;
 		}
 
+
+		void setTalkieSender(TalkieSender* talkie_sender) {
+			this->talkie_sender = talkie_sender;
+		}
+
 		
         void sendMessage(const TalkieMessage& message) {
 			std::cout << "\t\tAction: " << message.action << ", Value: " << message.value << std::endl;

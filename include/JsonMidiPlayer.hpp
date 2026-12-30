@@ -331,7 +331,7 @@ private:
 
 	const TalkieDevices* findTalkieDevices(const std::list<TalkieDevices> &talkie_devices, const nlohmann::json &json_device_names) const {
 		
-		const std::unordered_set<std::string> json_devices_set = json_device_names;
+		const auto json_devices_set = json_device_names.get<std::unordered_set<std::string>>();
 		for (const TalkieDevices& devices : talkie_devices) {
 			const std::unordered_set<std::string> devices_set = devices.getDevices();
 			if (devices_set == json_devices_set) return &devices;

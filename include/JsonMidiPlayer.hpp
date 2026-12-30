@@ -1179,7 +1179,8 @@ public:
 			if (play_reporting.total_generated > 0) {
 				std::cout << "\tTotal generated Midi Messages (included): " << std::setw(10) << play_reporting.total_generated << std::endl;
 			}
-			std::cout << "\tTotal resultant Midi Messages (included): " << std::setw(10) << prerollMidiPins.size() + clockedMidiPins.size() << std::endl;
+			size_t total_pins = prerollMidiPins.size() + clockedMidiPins.size() + prerollTalkiePins.size() + clockedTalkiePins.size();
+			std::cout << "\tTotal resultant Midi Messages (included): " << std::setw(10) << total_pins << std::endl;
 		}
 	}
 
@@ -1329,6 +1330,8 @@ public:
 
 		if (verbose) {
 
+			size_t total_pins = prerollMidiPins.size() + clockedMidiPins.size() + prerollTalkiePins.size() + clockedTalkiePins.size();
+			
 			if (!clockedMidiPins.empty()) {	// Avoids division by 0 with `clockedMidiPins.size() == 0`
 
 				for (auto &midi_pin : clockedMidiPins) {

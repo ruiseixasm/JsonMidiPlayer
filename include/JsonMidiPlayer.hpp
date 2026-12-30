@@ -162,6 +162,44 @@ public:
 	}
 
 
+	int validateFile(const nlohmann::json& root) {
+
+        try {
+			// index the first element, the only one
+			const auto& jsonData = root.at(0);
+
+			nlohmann::json jsonFileType;
+			nlohmann::json jsonFileUrl;
+
+			try
+			{
+				jsonFileType = jsonData["filetype"];
+				jsonFileUrl = jsonData["url"];
+			}
+			catch (nlohmann::json::parse_error& ex)
+			{
+				std::cerr << "[ERROR] Unable to extract json filetype and url: " << ex.byte << std::endl;
+				return 10;
+			}
+			
+			if (jsonFileType != FILE_TYPE || jsonFileUrl != FILE_URL) {
+				std::cerr << "[ERROR] Wrong type of file" << std::endl;
+				return 11;
+			}
+		} catch (const nlohmann::json::parse_error& e) {
+            std::cerr << "[ERROR] JSON parse error: " << e.what() << std::endl;
+			return 32;
+        }
+		return 0;
+	}
+
+
+
+	int loadClocking() {
+
+	}
+
+
 	int loadJsonContent(const char* json_str, int bpm, bool verbose) {
 
         if (verbose) std::cout << "Devices connected:" << std::endl;
@@ -172,31 +210,16 @@ public:
 
 			nlohmann::json root = nlohmann::json::parse(json_str);
 
-			// index the first element, the only one
-			const auto& jsonData = root.at(0);
+			int validation_error = validateFile(root);
+			if (validation_error) return validation_error;
 
-			nlohmann::json jsonFileType;
-			nlohmann::json jsonFileUrl;
 			nlohmann::json jsonFileClocking;
 			nlohmann::json jsonFilePlaylist;
 
-			try
-			{
-				jsonFileType = jsonData["filetype"];
-				jsonFileUrl = jsonData["url"];
-				jsonFileClocking = jsonData["clocking"];
-				jsonFilePlaylist = jsonData["playlist"];
-			}
-			catch (nlohmann::json::parse_error& ex)
-			{
-				std::cerr << "[ERROR] Unable to extract json data: " << ex.byte << std::endl;
-				return 10;
-			}
-			
-			if (jsonFileType != FILE_TYPE || jsonFileUrl != FILE_URL) {
-				std::cerr << "[ERROR] Wrong type of file" << std::endl;
-				return 11;
-			}
+			// index the first element, the only one
+			const auto& jsonData = root.at(0);
+			jsonFileClocking = jsonData["clocking"];
+			jsonFilePlaylist = jsonData["playlist"];
 
 			// Set Length
 			const auto& lb = jsonFileClocking.at("length_beats");
@@ -318,6 +341,8 @@ public:
 			if (mtc_error) {
 				return 14 + 3*3 + mtc_error;	// Last one is 14 + 9 + 3 == 14 + 12 == 26
 			}
+
+
 
 
 			// Check if jsonFilePlaylist is a non-empty array

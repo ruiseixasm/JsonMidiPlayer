@@ -861,7 +861,7 @@ private:
 		}
 	}
 
-	
+
 public:
 
 	void preparePins() {
@@ -1104,11 +1104,11 @@ public:
 			if (play_reporting.total_incorrect > 0) {
 				std::cout << "\tTotal incorrect Midi Messages (excluded): " << std::setw(10) << play_reporting.total_incorrect << std::endl;
 			}
-			if (play_reporting.total_redundant > 0) {
-				std::cout << "\tTotal redundant Midi Messages (excluded): " << std::setw(10) << play_reporting.total_redundant << std::endl;
-			}
 			if (play_reporting.total_unconnected > 0) {
 				std::cout << "\tTotal unconnected Midi Messages (excluded): " << std::setw(8) << play_reporting.total_unconnected << std::endl;
+			}
+			if (play_reporting.total_redundant > 0) {
+				std::cout << "\tTotal redundant Midi Messages (excluded): " << std::setw(10) << play_reporting.total_redundant << std::endl;
 			}
 			if (play_reporting.total_generated > 0) {
 				std::cout << "\tTotal generated Midi Messages (included): " << std::setw(10) << play_reporting.total_generated << std::endl;

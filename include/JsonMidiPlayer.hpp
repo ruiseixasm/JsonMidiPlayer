@@ -551,7 +551,7 @@ private:
 							
 							last_called_midi_device = nullptr; // No existing device found at start
 							// It's a list of Devices that is given as Device
-							for (std::string device_name : json_device_names) {
+							for (std::string device_name : unique_name_devices) {
 								
 								if (midi_devices_by_name.find(device_name) != midi_devices_by_name.end()) {
 									last_called_midi_device = midi_devices_by_name[device_name];	// Device already picked up (repeated ones are skip)

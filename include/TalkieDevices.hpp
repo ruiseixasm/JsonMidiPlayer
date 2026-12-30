@@ -58,6 +58,11 @@ class TalkieDevices {
         TalkieDevices &operator=(const TalkieDevices &) = delete;
 
 
+		const std::unordered_set<std::string>& getDevices() const {
+			return devices;
+		}
+
+		
         void sendMessage(const TalkieMessage& message) {
 			if (message.action_id < 0) {
 				std::cout << "\t\tAction: " << message.action << ", Value: " << message.value << std::endl;

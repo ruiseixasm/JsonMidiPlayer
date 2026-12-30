@@ -65,8 +65,6 @@ int play(const char* json_str, int loops = 1, int bpm = 0, int rec_transport = 0
 
 
 
-
-
 struct PlayReporting {
 	size_t json_processing  = 0;    // milliseconds
 	size_t ports_opening  	= 0;    // milliseconds
@@ -331,13 +329,13 @@ private:
 	}
 
 
-	TalkiePin* findTalkieDevice(const std::list<TalkieDevices> &talkie_devices, const nlohmann::json &json_device_names) const {
+	const TalkieDevices* findTalkieDevices(const std::list<TalkieDevices> &talkie_devices, const nlohmann::json &json_device_names) const {
 		
-		for (const TalkieDevices& device : talkie_devices) {
-
-
+		const std::unordered_set<std::string> json_devices_set = json_device_names;
+		for (const TalkieDevices& devices : talkie_devices) {
+			const std::unordered_set<std::string> devices_set = devices.getDevices();
+			if (devices_set == json_devices_set) return &devices;
 		}
-
 		return nullptr;
 	}
 

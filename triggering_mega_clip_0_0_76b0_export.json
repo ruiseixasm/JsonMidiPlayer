@@ -20,6 +20,10 @@
             }
         ]
     },
+    "talkie": {
+        "from": "JMC",
+        "url": "https://github.com/ruiseixasm/JsonTalkie"
+    },
     "playlist": [
         {
             "devices": [

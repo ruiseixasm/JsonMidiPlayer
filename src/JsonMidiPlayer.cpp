@@ -32,7 +32,7 @@ void setRealTimeScheduling() {
 }
 
 
-int play(const char* json_str, int loops, int bpm, int rec_transport, int mtc_fps, bool verbose) {
+int play(const char* json_str, int loops, int bpm, int rec_transport, std::string from, int mtc_fps, bool verbose) {
     
 	#ifdef DEBUGGING
 	std::cout << "\t\tLOOPS:    " << loops << std::endl;
@@ -52,7 +52,7 @@ int play(const char* json_str, int loops, int bpm, int rec_transport, int mtc_fp
 	// Data input
 	int read_error = player.readMidiDevices(verbose);
 	if (read_error) return read_error;
-	int load_error = player.loadJsonContent(json_str, bpm, verbose);
+	int load_error = player.loadJsonContent(json_str, bpm, from, verbose);
 	if (load_error) return load_error;
 	// Midi pins processing
 	player.preparePins();

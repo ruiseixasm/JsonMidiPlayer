@@ -55,7 +55,7 @@ void disableBackgroundThrottling();
 void setRealTimeScheduling();
 void highResolutionSleep(long long microseconds);
 
-int play(const char* json_str, int loops = 1, int bpm = 0, int rec_transport = 0, int mtc_fps = 30, bool verbose = false);
+int play(const char* json_str, int loops = 1, int bpm = 0, int rec_transport = 0, std::string from = "", int mtc_fps = 30, bool verbose = false);
 
 
 
@@ -335,20 +335,24 @@ private:
 	}
 
 
-	int loadTalkie(const nlohmann::json& root) {
+	int loadTalkie(const nlohmann::json& root, std::string from) {
 
-        try {
-			nlohmann::json jsonFileTalkie;
+		if (from == "") {
+			try {
+				nlohmann::json jsonFileTalkie;
 
-			// index the first element, the only one
-			const auto& jsonData = root.at(0);
-			jsonFileTalkie = jsonData["talkie"];
+				// index the first element, the only one
+				const auto& jsonData = root.at(0);
+				jsonFileTalkie = jsonData["talkie"];
 
-			talkie_sender.setFrom(jsonFileTalkie.at("from"));
+				talkie_sender.setFrom(jsonFileTalkie.at("from"));
 
-		} catch (const nlohmann::json::parse_error& e) {
-            std::cerr << "[ERROR] JSON Talkie parse error: " << e.what() << std::endl;
-			return 37;
+			} catch (const nlohmann::json::parse_error& e) {
+				std::cerr << "[ERROR] JSON Talkie parse error: " << e.what() << std::endl;
+				return 37;
+			}
+		} else {
+			talkie_sender.setFrom(from);
 		}
 		return 0;
 	}
@@ -707,7 +711,7 @@ private:
 
 public:
 
-	int loadJsonContent(const char* json_str, int bpm, bool verbose) {
+	int loadJsonContent(const char* json_str, int bpm, std::string from, bool verbose) {
 
         if (verbose) std::cout << "Midi devices connected:" << std::endl;
 
@@ -726,7 +730,7 @@ public:
 			int clocking_error = loadClocking(root, bpm, midi_devices_by_name);
 			if (clocking_error) return clocking_error;
 
-			int talkie_error = loadTalkie(root);
+			int talkie_error = loadTalkie(root, from);
 			if (talkie_error) return talkie_error;
 
 			int playlist_error = loadPlaylist(root, midi_devices_by_name, verbose);

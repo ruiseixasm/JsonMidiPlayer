@@ -1183,8 +1183,8 @@ public:
 				real_processing_json_time = play_reporting.json_processing - play_reporting.ports_opening;
 			}
 
-			// Where the reporting is finally done
-			std::cout << "Data stats reporting:" << std::endl;
+			// Where the report is finally done
+			std::cout << "Data stats report:" << std::endl;
 			std::cout << "\tMidi Messages processing time (ms):       " << std::setw(10) << real_processing_json_time << std::endl;
 			std::cout << "\tMidi Ports opening time (ms):             " << std::setw(10) << play_reporting.ports_opening << std::endl;
 			std::cout << "\tSingle loop length (beats):               " << std::setw(10) << clocking.getClockedLengthTicks() / TICKS_PER_BEAT << std::endl;
@@ -1401,8 +1401,8 @@ public:
 				single_midi_device.closePort();
 			}
 
-			// Where the reporting is finally done
-			std::cout << "Play stats reporting:" << std::endl;
+			// Where the report is finally done
+			std::cout << "Play stats report:" << std::endl;
 			// Set fixed floating-point notation and precision
 			std::cout << std::fixed << std::setprecision(3);
 			std::cout << "\tTotal drag (ms):      " << std::setw(34) << play_reporting.total_drag << " \\" << std::endl;

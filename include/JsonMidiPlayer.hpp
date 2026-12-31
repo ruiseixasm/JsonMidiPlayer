@@ -1402,7 +1402,7 @@ public:
 			}
 
 			// Where the reporting is finally done
-			std::cout << "Midi stats reporting:" << std::endl;
+			std::cout << "Play stats reporting:" << std::endl;
 			// Set fixed floating-point notation and precision
 			std::cout << std::fixed << std::setprecision(3);
 			std::cout << "\tTotal drag (ms):      " << std::setw(34) << play_reporting.total_drag << " \\" << std::endl;

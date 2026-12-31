@@ -42,6 +42,8 @@ class TalkieSender {
 
 private:
 
+	std::string _from = "JMP";
+
     struct PendingMessage {
         std::vector<std::string> to;
         TalkieMessage message;
@@ -143,6 +145,11 @@ public:
     }
 
 
+	void setFrom(const std::string& from) {
+		_from = from;
+	}
+
+	
     void start() {
 
         _thread = std::thread([this]() {

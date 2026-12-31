@@ -1394,7 +1394,7 @@ public:
 
 };
 
-    
+
 
 #endif // MIDI_JSON_PLAYER_HPP
 

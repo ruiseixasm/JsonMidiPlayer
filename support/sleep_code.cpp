@@ -2,6 +2,8 @@
 #include <thread>
 #include <chrono>
 
+
+
 #ifdef _WIN32
     #include <Windows.h>
     #ifdef max
@@ -14,6 +16,8 @@
     #include <pthread.h>
     #include <time.h>
 #endif
+
+
 
 // Function to set real-time scheduling
 void setRealTimeScheduling() {
@@ -39,6 +43,8 @@ void setRealTimeScheduling() {
     pthread_setschedparam(pthread_self(), SCHED_FIFO, &param);
 #endif
 }
+
+
 
 // High-resolution sleep function
 void highResolutionSleep(long long microseconds) {
@@ -68,6 +74,8 @@ void highResolutionSleep(long long microseconds) {
     clock_nanosleep(CLOCK_MONOTONIC, 0, &ts, nullptr);
 #endif
 }
+
+
 
 int main() {
     // Set real-time scheduling

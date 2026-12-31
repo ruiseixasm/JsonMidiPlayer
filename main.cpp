@@ -13,6 +13,9 @@ Lesser General Public License for more details.
 https://github.com/ruiseixasm/JsonMidiCreator
 https://github.com/ruiseixasm/JsonMidiPlayer
 */
+
+#include "JsonMidiPlayer.hpp"
+
 #include <iostream>
 #include <fstream>
 #include <sstream>
@@ -30,8 +33,6 @@ https://github.com/ruiseixasm/JsonMidiPlayer
 #else
     #include <getopt.h>             // Used to process inputed arguments from the command line
 #endif
-
-#include "JsonMidiPlayer.hpp"
 
 void printUsage(const char *programName) {
     std::cout << "Usage: " << programName << " [options] input_file_1.json [input_file_2.json]\n"

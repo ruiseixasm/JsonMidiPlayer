@@ -20,6 +20,7 @@ https://github.com/ruiseixasm/JsonMidiPlayer
 #include "TalkieCodes.hpp"
 #include "JsonMessage.hpp"
 #include "TalkieMessage.hpp"
+#include "TalkieSocket.hpp"
 
 #include <iostream>
 #include <thread>

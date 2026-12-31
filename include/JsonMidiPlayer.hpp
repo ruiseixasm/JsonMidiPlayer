@@ -328,7 +328,7 @@ private:
 				return 14 + 3*3 + mtc_error;	// Last one is 14 + 9 + 3 == 14 + 12 == 26
 			}
 		} catch (const nlohmann::json::parse_error& e) {
-            std::cerr << "[ERROR] JSON parse error: " << e.what() << std::endl;
+            std::cerr << "[ERROR] JSON Clocking parse error: " << e.what() << std::endl;
 			return 32;
 		}
 		return 0;
@@ -347,8 +347,8 @@ private:
 			talkie_sender.setFrom(jsonFileTalkie.at("from"));
 
 		} catch (const nlohmann::json::parse_error& e) {
-            std::cerr << "[ERROR] JSON parse error: " << e.what() << std::endl;
-			return 32;
+            std::cerr << "[ERROR] JSON Talkie parse error: " << e.what() << std::endl;
+			return 37;
 		}
 		return 0;
 	}
@@ -694,11 +694,11 @@ private:
 				}
 
 			} else {
-				std::cerr << "[ERROR] JSON file is empty" << std::endl;
+				std::cerr << "[ERROR] JSON Playlist file is empty" << std::endl;
 				return 30;
 			}
 		} catch (const nlohmann::json::parse_error& e) {
-            std::cerr << "[ERROR] JSON parse error: " << e.what() << std::endl;
+            std::cerr << "[ERROR] JSON Playlist parse error: " << e.what() << std::endl;
 			return 32;
 		}
 		return 0;
@@ -725,6 +725,9 @@ public:
 			
 			int clocking_error = loadClocking(root, bpm, midi_devices_by_name);
 			if (clocking_error) return clocking_error;
+
+			int talkie_error = loadTalkie(root);
+			if (talkie_error) return talkie_error;
 
 			int playlist_error = loadPlaylist(root, midi_devices_by_name, verbose);
 			if (playlist_error) return playlist_error;

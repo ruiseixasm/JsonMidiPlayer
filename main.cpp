@@ -40,7 +40,8 @@ void printUsage(const char *programName) {
               << "  -l, --loops      The amount of loops the playlist will be played with 1 loop as the default\n"
               << "  -b, --bpm        Sets a global Tempo to be used instead the one in the playlist file\n"
               << "  -r, --record     Plays with the transport control in record mode\n"
-              << "  -f, --fps        Sets the frames per second of the Midi Time Code (MTC) messages (default is 30)\n"
+              << "  -f, --from       Sets the from name when sending JsonTalkie messages\n"
+              << "  -F, --fps        Sets the frames per second of the Midi Time Code (MTC) messages (default is 30)\n"
               << "  -v, --verbose    Enable verbose mode\n"
               << "  -V, --version    Prints the current version number\n\n"
               << "More info here: https://github.com/ruiseixasm/JsonMidiPlayer\n\n";
@@ -51,6 +52,7 @@ int main(int argc, char *argv[]) {
 	int loops = 1;
 	int bpm = 0;
 	int record = 0;
+	std::string from = "";
 	int mtc_fps = 30;
     int verbose = 0;
     int option_index = 0;
@@ -60,7 +62,8 @@ int main(int argc, char *argv[]) {
     	{"loops",   required_argument, nullptr, 'l'},
     	{"bpm",   	required_argument, nullptr, 'b'},
         {"record", 	no_argument,       nullptr, 'r'},
-        {"fps", 	required_argument, nullptr, 'f'},
+    	{"from",   	required_argument, nullptr, 'f'},
+        {"fps", 	required_argument, nullptr, 'F'},
         {"verbose", no_argument,       nullptr, 'v'},
         {"version", no_argument,       nullptr, 'V'},
         {nullptr,   0,                 nullptr,  0 }
@@ -99,7 +102,10 @@ int main(int argc, char *argv[]) {
             case 'r':
                 record = 1;
                 break;
-            case 'f': {
+            case 'f':
+                from = optarg;
+                break;
+            case 'F': {
                 char* end = nullptr;
                 errno = 0;
                 long n = std::strtol(optarg, &end, 10);

@@ -709,7 +709,7 @@ public:
 
 	int loadJsonContent(const char* json_str, int bpm, bool verbose) {
 
-        if (verbose) std::cout << "Devices connected:" << std::endl;
+        if (verbose) std::cout << "Midi devices connected:" << std::endl;
 
         data_processing_start = std::chrono::steady_clock::now();
 
@@ -1395,7 +1395,7 @@ public:
 				play_reporting.sd_delay = std::sqrt(play_reporting.sd_delay);
 			}
 
-			std::cout << "Devices disconnected:" << std::endl;
+			std::cout << "Midi devices disconnected:" << std::endl;
 			// Disconnect midi devices
 			for (auto &single_midi_device : existing_midi_devices) {
 				single_midi_device.closePort();

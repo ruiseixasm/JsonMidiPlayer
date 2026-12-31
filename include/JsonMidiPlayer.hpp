@@ -193,8 +193,8 @@ private:
 				std::cerr << "[ERROR] Wrong type of file" << std::endl;
 				return 11;
 			}
-		} catch (const nlohmann::json::parse_error& e) {
-            std::cerr << "[ERROR] JSON parse error: " << e.what() << std::endl;
+		} catch (const nlohmann::json::exception& e) {
+            std::cerr << "[ERROR] JSON filetype and url loading error: " << e.what() << std::endl;
 			return 32;
         }
 		return 0;
@@ -327,8 +327,8 @@ private:
 			if (mtc_error) {
 				return 14 + 3*3 + mtc_error;	// Last one is 14 + 9 + 3 == 14 + 12 == 26
 			}
-		} catch (const nlohmann::json::parse_error& e) {
-            std::cerr << "[ERROR] JSON Clocking parse error: " << e.what() << std::endl;
+		} catch (const nlohmann::json::exception& e) {
+            std::cerr << "[ERROR] JSON Clock loading error: " << e.what() << std::endl;
 			return 32;
 		}
 		return 0;
@@ -343,17 +343,22 @@ private:
 
 				// index the first element, the only one
 				const auto& jsonData = root.at(0);
-				jsonFileTalkie = jsonData["talkie"];
+				jsonFileTalkie = jsonData.at("talkie");
 
 				talkie_sender.setFrom(jsonFileTalkie.at("from"));
 
 			} catch (const nlohmann::json::parse_error& e) {
 				std::cerr << "[ERROR] JSON Talkie parse error: " << e.what() << std::endl;
 				return 37;
+			} catch (const nlohmann::json::exception& e) {
+				std::cerr << "[FAIL] JSON Talkie field NOT present: " << e.what() << std::endl;
 			}
 		} else {
 			talkie_sender.setFrom(from);
 		}
+		#ifdef DEBUGGING
+        std::cout << "\n\t\tSET FROM NAME" << std::endl;
+		#endif
 		return 0;
 	}
 
@@ -701,8 +706,8 @@ private:
 				std::cerr << "[ERROR] JSON Playlist file is empty" << std::endl;
 				return 30;
 			}
-		} catch (const nlohmann::json::parse_error& e) {
-            std::cerr << "[ERROR] JSON Playlist parse error: " << e.what() << std::endl;
+		} catch (const nlohmann::json::exception& e) {
+            std::cerr << "[ERROR] JSON Playlist loading error: " << e.what() << std::endl;
 			return 32;
 		}
 		return 0;
@@ -736,8 +741,8 @@ public:
 			int playlist_error = loadPlaylist(root, midi_devices_by_name, verbose);
 			if (playlist_error) return playlist_error;
 
-        } catch (const nlohmann::json::parse_error& e) {
-            std::cerr << "[ERROR] JSON parse error: " << e.what() << std::endl;
+        } catch (const nlohmann::json::exception& e) {
+            std::cerr << "[ERROR] JSON loading error: " << e.what() << std::endl;
 			return 32;
         }
 		

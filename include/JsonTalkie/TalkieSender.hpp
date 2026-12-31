@@ -107,7 +107,7 @@ private:
         std::cout << "\t\t\tSending UDP message" << std::endl;
 
 		JsonMessage json_message(MessageValue::TALKIE_MSG_CALL, BroadcastValue::TALKIE_BC_REMOTE);
-		json_message.set_no_reply();
+		json_message.set_from_name(_from.c_str());
 
 		if (message.action_index < 0) {
 			json_message.set_action_name(message.action.c_str());
@@ -149,7 +149,7 @@ public:
 		_from = from;
 	}
 
-	
+
     void start() {
 
         _thread = std::thread([this]() {

@@ -335,6 +335,25 @@ private:
 	}
 
 
+	int loadTalkie(const nlohmann::json& root) {
+
+        try {
+			nlohmann::json jsonFileTalkie;
+
+			// index the first element, the only one
+			const auto& jsonData = root.at(0);
+			jsonFileTalkie = jsonData["talkie"];
+
+			talkie_sender.setFrom(jsonFileTalkie.at("from"));
+
+		} catch (const nlohmann::json::parse_error& e) {
+            std::cerr << "[ERROR] JSON parse error: " << e.what() << std::endl;
+			return 32;
+		}
+		return 0;
+	}
+
+
 	static void removeDuplicates(std::vector<std::string>& device_names) {
 
 		std::unordered_set<std::string> seen;

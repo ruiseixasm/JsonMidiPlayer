@@ -103,7 +103,9 @@ int main(int argc, char *argv[]) {
                 record = 1;
                 break;
             case 'f':
-                from = optarg;
+				if (optarg != nullptr) {
+					from = optarg;
+				}
                 break;
             case 'F': {
                 char* end = nullptr;

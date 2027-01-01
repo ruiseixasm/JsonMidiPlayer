@@ -443,6 +443,7 @@ private:
 			if (colon_position) {
 				size_t value_position = _get_value_position(key, colon_position);
 				_json_payload[value_position] = '0' + number;
+				return true;
 			} else {
 				return _set_value_number(key, number);
 			}
@@ -468,6 +469,7 @@ private:
 				if (place == 1 || place == 0 && number > 0) {
 					size_t value_position = _get_value_position(key, colon_position) + place;
 					_json_payload[value_position] = '0' + number;
+					return true;
 				}
 			} else if (place == 1 || place == 0 && number > 0) {
 				uint32_t number_two_digits = number;
@@ -500,6 +502,7 @@ private:
 				size_t value_position = _get_value_position(key, colon_position);
 				_json_payload[value_position] = '0' + left_number;
 				_json_payload[value_position + 1] = '0' + right_number;
+				return true;
 			} else {
 				return _set_value_number(key, left_number * 10 + right_number);
 			}

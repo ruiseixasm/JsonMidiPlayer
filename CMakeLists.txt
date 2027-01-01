@@ -98,3 +98,21 @@ else()
         add_definitions(-D__LINUX_ALSA__)
     endif()
 endif()
+
+
+# ============================================================
+# NEW: UNIT TESTING
+# ============================================================
+
+add_executable(JsonMidiPlayer_tests
+    tests/main_tests.cpp
+)
+
+target_link_libraries(JsonMidiPlayer_tests
+    PRIVATE JsonMidiPlayer_library
+)
+
+# ============================================================
+# END: UNIT TESTING
+# ============================================================
+

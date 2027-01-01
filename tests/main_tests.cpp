@@ -1,0 +1,90 @@
+/*
+JsonMidiPlayer - Json Midi Player is intended to be used
+in conjugation with the Json Midi Creator to Play its composed Elements
+Original Copyright (c) 2024 Rui Seixas Monteiro. All right reserved.
+This library is free software; you can redistribute it and/or
+modify it under the terms of the GNU Lesser General Public
+License as published by the Free Software Foundation; either
+version 2.1 of the License, or (at your option) any later version.
+This library is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+Lesser General Public License for more details.
+https://github.com/ruiseixasm/JsonMidiCreator
+https://github.com/ruiseixasm/JsonMidiPlayer
+*/
+
+
+#include "JsonMidiPlayer.hpp"
+
+#include <iostream>
+#include <fstream>
+#include <sstream>
+#include <string>
+
+// Testing program in the project folder
+//   Windows: .\build\Release\JsonMidiPlayer.exe -v .\windows_exported_lead_sheet_melody_jmp.json
+//            .\build\Release\JsonMidiPlayer.exe -Version
+//   Linux: ./build/Release/JsonMidiPlayer.out -v ./linux_exported_lead_sheet_melody_jmp.json
+//          ./build/Release/JsonMidiPlayer.out -Version
+
+// #ifdef _WIN32    // Check if it's a Windows machine
+#ifdef _MSC_VER     // Check if using Microsoft compiler (Visual Studio 2019 or later) (#if _MSC_VER >= 1920)
+    #include <third_party/getopt.h> // Used to process inputed arguments from the command line
+#else
+    #include <getopt.h>             // Used to process inputed arguments from the command line
+#endif
+
+void printUsage(const char *programName) {
+    std::cout << "Usage: " << programName << " [options] input_file_1.json [input_file_2.json]\n"
+              << "Options:\n"
+              << "  -h, --help       Show this help message and exit\n"
+              << "  -a, --all        Runs all tests exhaustively\n"
+              << "  -V, --version    Prints the current version number\n\n"
+              << "More info here: https://github.com/ruiseixasm/JsonMidiPlayer\n\n";
+}
+
+int main(int argc, char *argv[]) {
+
+	int all = 0;
+    int option_index = 0;
+
+    struct option long_options[] = {
+        {"help",    no_argument,       nullptr, 'h'},
+        {"all", 	no_argument,       nullptr, 'a'},
+        {"version", no_argument,       nullptr, 'V'},
+        {nullptr,   0,                 nullptr,  0 }
+    };
+
+    while (true) {
+        int c = getopt_long(argc, argv, "hl:b:rf:vV", long_options, &option_index);
+        if (c == -1) break;
+
+        switch (c) {
+            case 'h':
+                printUsage(argv[0]);
+                return 0;   // avoids the execution of any file
+            case 'a':
+                all = 1;
+                break;
+            case 'V': // Handle the --version option
+                std::cout << "JsonMidiPlayer " << VERSION << std::endl;
+                return 0;   // Exit after printing the version
+            case '?':
+				std::cerr << "[ERROR] Unknown option" << std::endl;
+				return 53;
+            default:
+                break;	// Can be run without any paramenter
+        }
+    }
+
+
+	std::cout << "Running JsonMidiPlayer tests..." << std::endl;
+
+    // Add tests here.
+
+    std::cout << "Tests completed!" << std::endl;
+
+
+    return 0;
+}

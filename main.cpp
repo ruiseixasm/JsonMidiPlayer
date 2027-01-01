@@ -140,7 +140,7 @@ int main(int argc, char *argv[]) {
         }
     }
 
-    if (optind + 1 > argc) {    // optind points to the first non-option argument (at least 1 file)
+    if (argc < optind + 1) {    // optind points to the first non-option argument (at least 1 file)
         std::cerr << "[ERROR] Missing input file(s)\n";
         printUsage(argv[0]);
         return 54;

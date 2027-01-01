@@ -1838,12 +1838,6 @@ public:
 	}
 
 
-	/** @brief Remove broadcast field */
-	void remove_broadcast_value() {
-		_remove_field('b');
-	}
-
-
 	/** @brief Remove action field */
 	void remove_action() {
 		_remove_field('a');
@@ -1851,13 +1845,13 @@ public:
 
 
 	/** @brief Remove roger field */
-	void remove_roger_value() {
+	void remove_roger() {
 		_remove_field('r');
 	}
 
 
 	/** @brief Remove system field */
-	void remove_system_value() {
+	void remove_system() {
 		_remove_field('s');
 	}
 
@@ -1866,7 +1860,7 @@ public:
      * @brief Remove nth value field
      * @param nth Index 0-9
      */
-	void remove_nth_value(uint8_t nth) {
+	void remove_nth(uint8_t nth) {
 		if (nth < 10) _remove_field('0' + nth);
 	}
 
@@ -1875,9 +1869,9 @@ public:
      * @brief Remove all the nth values
      * @return true if removed at least one value
      */
-	void remove_all_nth_values() {
+	void remove_all_nth() {
 		for (uint8_t nth = 0; nth < 10; ++nth) {
-			remove_nth_value(nth);
+			remove_nth(nth);
 		}
 	}
 

@@ -171,6 +171,7 @@ int test_json_message(int all) {
 		13, total_errors
 	);
 
+	
 	assert_result(
 		json_message_set == json_message_copy,
 		14, total_errors

@@ -36,15 +36,17 @@ class MidiDevice {
         const bool verbose;
         bool opened_port = false;
         bool unavailable_device = false;
+
+		size_t *ports_opening = nullptr;
     
     public:
-        MidiDevice(std::string device_name, unsigned int device_port, bool verbose = false)
-                    : name(device_name), port(device_port), verbose(verbose) { }
+        MidiDevice(std::string device_name, unsigned int device_port, bool verbose = false, size_t *ports_opening = nullptr)
+                    : name(device_name), port(device_port), verbose(verbose), ports_opening(ports_opening) { }
     
         // Move constructor
         MidiDevice(MidiDevice &&other) noexcept : midiOut(std::move(other.midiOut)),
                 name(std::move(other.name)), port(other.port), verbose(other.verbose),
-                opened_port(other.opened_port) { }
+                opened_port(other.opened_port), ports_opening(other.ports_opening) { }
     
         // Delete the copy constructor and copy assignment operator
         MidiDevice(const MidiDevice &) = delete;

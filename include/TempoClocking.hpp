@@ -282,8 +282,13 @@ public:
 			const unsigned char clock_timing_priority 	= messagePriority(system_timing_clock);
 			const unsigned char clock_stop_priority 	= messagePriority(system_clock_stop);
 			const unsigned char song_pointer_priority 	= messagePriority(system_song_pointer);
+
 			// Clocked Devices
 			for (const auto& device : _clocked_devices) {
+
+				bool opened_port = device->openPort();	// If already opened it does nothing (NO repeated openings)
+
+
 				// New Start clock message with High Priority 3.2 (Let's messages like Program Change go first)
 				clockedMidiPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * 0), device,
 					std::vector<uint8_t>{ system_clock_start }, clock_start_priority);
@@ -312,7 +317,10 @@ public:
 			const std::vector<unsigned char> cc_rec_button_up 			= { action_control_change, mmc_cc_rec, 0 };
 			const std::vector<unsigned char> cc_rewind_button_down 		= { action_control_change, mmc_cc_rewind, 127 };
 			const std::vector<unsigned char> cc_rewind_button_up 		= { action_control_change, mmc_cc_rewind, 0 };
+
 			for (const auto& device : _transport_devices) {
+
+
 				if (rec_transport) {
 					// MMC - Rec - New Start MMC message with High Priority 3.0 (Let's messages like Program Change go first)
 					clockedMidiPins->emplace_back((uint32_t)(TICKS_PER_CLOCK * 0), device, cc_rec_button_down, clock_start_priority - 1);

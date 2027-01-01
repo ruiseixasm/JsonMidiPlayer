@@ -144,7 +144,7 @@ public:
             for (unsigned int i = 0; i < nPorts; i++) {
                 std::string portName = midiOut.getPortName(i);
                 if (verbose) std::cout << "\t" << portName << std::endl;
-                existing_midi_devices.push_back(MidiDevice(portName, i, verbose));   // The object is copied
+                existing_midi_devices.push_back(MidiDevice(portName, i, verbose, &(play_reporting.ports_opening)));   // The object is copied
             }
             if (existing_midi_devices.empty()) {
                 std::cerr << "\t[ERROR] No output Midi devices exist\n";

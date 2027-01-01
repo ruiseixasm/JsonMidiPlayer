@@ -492,15 +492,15 @@ private:
      * 
      * @note If key exists, the value is replaced. Otherwise, it's added before closing brace.
      */
-	bool _set_two_digits_value_double_digit_number(char key, uint32_t number_two_digits, size_t colon_position = 4) {
-		if (number_two_digits < 100 && number_two_digits > 9) {
+	bool _set_pair_values_double_digit_number(char key, uint32_t left_number, uint32_t right_number, size_t colon_position = 4) {
+		if (left_number < 10 && left_number > 0 && right_number < 10) {
 			colon_position = _get_colon_position(key, colon_position);
 			if (colon_position) {
 				size_t value_position = _get_value_position(key, colon_position);
-				_json_payload[value_position] = '0' + number_two_digits / 10;
-				_json_payload[value_position + 1] = '0' + (number_two_digits - number_two_digits / 10 * 10);
+				_json_payload[value_position] = '0' + left_number;
+				_json_payload[value_position + 1] = '0' + right_number;
 			} else {
-				return _set_value_number(key, number_two_digits);
+				return _set_value_number(key, left_number * 10 + right_number);
 			}
 		}
 		return false;
@@ -606,11 +606,10 @@ public:
      */
 	JsonMessage(MessageValue message_value, BroadcastValue broadcast_value) {
 		_reset();	// Initiate with the bare minimum
-		uint32_t message_int = static_cast<uint32_t>(message_value);
-		uint32_t broadcast_int = static_cast<uint32_t>(broadcast_value);
 		// Broadcast number comes first
-		uint32_t message_two_digits = broadcast_int * 10 + message_int;
-		_set_two_digits_value_double_digit_number('m', message_two_digits);
+		uint32_t left_number = static_cast<uint32_t>(broadcast_value);
+		uint32_t right_number = static_cast<uint32_t>(message_value);
+		_set_pair_values_double_digit_number('m', left_number, right_number);
 	}
 
 

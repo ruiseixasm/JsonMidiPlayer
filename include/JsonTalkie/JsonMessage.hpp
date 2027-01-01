@@ -312,6 +312,28 @@ private:
 	}
 
 
+    /**
+     * @brief Get numeric value for a double digit field value
+     * @param key Key to get
+     * @param colon_position Optional hint for colon position
+     * @return By being a double digit number, returns an `uint8_t` number type
+     */
+	uint8_t _get_value_double_digit_number(char key, uint8_t digit, size_t colon_position = 4) const {
+		uint8_t single_digit_number = 0;
+		if (digit < 2) {
+			size_t value_position = _get_value_position(key, colon_position) + digit;
+			if (value_position) {
+				single_digit_number = _json_payload[value_position] - '0';
+				if (single_digit_number > 9) return 0;
+			}
+		}
+		if (single_digit_number == 0 && digit == 0) {
+			single_digit_number = 1;	// First of two has to be 1 at least (json numbers format)
+		}
+		return single_digit_number;
+	}
+
+
     // ============================================
     // MEMBER METHODS (Modification utilities)
     // ============================================
@@ -1869,7 +1891,7 @@ public:
      * @return true if field exists and was updated
      */
 	bool set_message_value(MessageValue message_value) {
-		return _set_value_single_digit_number('m', static_cast<uint32_t>(message_value));
+		return _set_value_double_digit_number('m', static_cast<uint32_t>(message_value), 1);
 	}
 
 
@@ -1879,7 +1901,7 @@ public:
      * @return true if field exists and was updated
      */
 	bool set_recover_message_value(MessageValue message_value) {
-		return _set_value_single_digit_number('M', static_cast<uint32_t>(message_value));
+		return _set_value_double_digit_number('M', static_cast<uint32_t>(message_value), 1);
 	}
 
 
@@ -1978,7 +2000,7 @@ public:
      * @return true if successful
      */
 	bool set_broadcast_value(BroadcastValue broadcast_value) {
-		return _set_value_single_digit_number('b', static_cast<uint32_t>(broadcast_value));
+		return _set_value_double_digit_number('m', static_cast<uint32_t>(broadcast_value), 0);
 	}
 
 

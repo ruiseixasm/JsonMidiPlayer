@@ -44,8 +44,67 @@ void printUsage(const char *programName) {
               << "More info here: https://github.com/ruiseixasm/JsonMidiPlayer\n\n";
 }
 
+
+int test_json_message(int all) {
+
+	int total_errors = 0;
+
+	std::cout << "\tTesting JsonTalkie/JsonMessage.hpp: [";
+
+
+	JsonMessage json_message;
+
+	if (json_message.get_message_value() == MessageValue::TALKIE_MSG_NOISE) {
+		std::cout << ".";
+	} else {
+		std::cout << "F";
+		total_errors += 1;
+	}
+	
+
+	if (json_message.get_broadcast_value() == BroadcastValue::TALKIE_BC_NONE) {
+		std::cout << ".";
+	} else {
+		std::cout << "F";
+		total_errors += 1;
+	}
+
+
+	json_message.set_message_value(MessageValue::TALKIE_MSG_CALL);
+	if (json_message.get_message_value() == MessageValue::TALKIE_MSG_CALL) {
+		std::cout << ".";
+	} else {
+		std::cout << "F";
+		total_errors += 1;
+	}
+
+
+	json_message.set_broadcast_value(BroadcastValue::TALKIE_BC_REMOTE);
+	if (json_message.get_broadcast_value() == BroadcastValue::TALKIE_BC_REMOTE) {
+		std::cout << ".";
+	} else {
+		std::cout << "F";
+		total_errors += 1;
+	}
+
+	
+	if (json_message.get_message_value() == MessageValue::TALKIE_MSG_CALL) {
+		std::cout << ".";
+	} else {
+		std::cout << "F";
+		total_errors += 1;
+	}
+	
+
+	std::cout << "]" << std::endl;
+
+	return total_errors;
+}
+
+
 int main(int argc, char *argv[]) {
 
+	int total_errors = 0;
 	int all = 0;
     int option_index = 0;
 
@@ -83,8 +142,10 @@ int main(int argc, char *argv[]) {
 
     // Add tests here.
 
-    std::cout << "Tests completed!" << std::endl;
+	test_json_message(all);
+
+    std::cout << "Tests completed with a total of " << total_errors << " errors!" << std::endl;
 
 
-    return 0;
+    return total_errors;
 }

@@ -437,7 +437,7 @@ private:
      * 
      * @note If key exists, the value is replaced. Otherwise, it's added before closing brace.
      */
-	bool _set_value_double_digit_number(char key, uint32_t number, size_t colon_position = 4, uint8_t digit = 0) {
+	bool _set_value_double_digit_number(char key, uint32_t number, uint8_t digit, size_t colon_position = 4) {
 		if (number < 10) {
 			colon_position = _get_colon_position(key, colon_position);
 			if (colon_position) {

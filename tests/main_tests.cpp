@@ -46,7 +46,7 @@ void printUsage(const char *programName) {
 
 
 
-void test_result(bool passed, int test_id, int& total_errors) {
+void assert_result(bool passed, int test_id, int& total_errors) {
     if (passed) {
         std::cout << ".";
     } else {
@@ -64,33 +64,33 @@ int test_json_message(int all) {
 
 
 	JsonMessage json_message;
-	test_result(
+	assert_result(
 		json_message.get_message_value() == MessageValue::TALKIE_MSG_NOISE,
 		0, total_errors
 	);
 	
 
-	test_result(
+	assert_result(
 		json_message.get_broadcast_value() == BroadcastValue::TALKIE_BC_NONE,
 		1, total_errors
 	);
 
 	
 	json_message.set_message_value(MessageValue::TALKIE_MSG_CALL);
-	test_result(
+	assert_result(
 		json_message.get_message_value() == MessageValue::TALKIE_MSG_CALL,
 		2, total_errors
 	);
 
 
 	json_message.set_broadcast_value(BroadcastValue::TALKIE_BC_REMOTE);
-	test_result(
+	assert_result(
 		json_message.get_broadcast_value() == BroadcastValue::TALKIE_BC_REMOTE,
 		3, total_errors
 	);
 
 
-	test_result(
+	assert_result(
 		json_message.get_message_value() == MessageValue::TALKIE_MSG_CALL,
 		4, total_errors
 	);

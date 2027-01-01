@@ -1454,18 +1454,20 @@ public:
 
 
     /**
-     * @brief Get the broadcast_value
+     * @brief Tries to read the broadcast_value to the broadcast_value if existent and valid
      * @param broadcast_value Pointer to a BroadcastValue variable
      * @return false if no valid BroadcastValue was found
      * 
-     * @note This method checks if the number is well terminated and bounded
+     * @note This method checks if the broadcast_value number exists and is well defined
      */
-	bool get_broadcast_value(BroadcastValue* broadcast_value) const {
-		uint32_t json_number;
-		uint32_t self_number = static_cast<uint32_t>( BroadcastValue::TALKIE_BC_SELF );
-		if (_get_value_number('b', &json_number) && json_number <= self_number) {
-			*broadcast_value = static_cast<BroadcastValue>(json_number);
-			return true;
+	bool try_read_broadcast_value(BroadcastValue* broadcast_value) const {
+		uint32_t json_value = _get_value_double_digit_number('m', 0);
+		if (json_value > 0) {
+			uint32_t last_value = static_cast<uint32_t>( BroadcastValue::TALKIE_BC_SELF );
+			if (json_value > 0 && json_value <= last_value) {
+				*broadcast_value = static_cast<BroadcastValue>(json_value);
+				return true;
+			}
 		}
 		return false;
 	}

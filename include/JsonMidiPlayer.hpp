@@ -264,18 +264,6 @@ private:
 								if (single_midi_device.getName().find(json_device_name) != std::string::npos) {
 
 									midi_devices_by_name[json_device_name] = &single_midi_device;
-
-									//
-									// Where the Device Port is connected/opened (Main reason for errors)
-									//
-									auto port_opening_start = std::chrono::steady_clock::now();
-									single_midi_device.openPort();
-									auto port_opening_finish = std::chrono::steady_clock::now();
-									auto port_processing_time = std::chrono::duration_cast<std::chrono::milliseconds>(
-										port_opening_finish - port_opening_start
-									);
-									play_reporting.ports_opening += port_processing_time.count();
-
 									add_device(&single_midi_device);
 									break;	// Clocking connects ALL named devices BUT matches ONLY one per name
 								}
@@ -708,8 +696,6 @@ public:
 
 	int loadJsonContent(const char* json_str, int bpm, std::string from, bool verbose) {
 
-        if (verbose) std::cout << "Midi devices connected:" << std::endl;
-
         data_processing_start = std::chrono::steady_clock::now();
 
         try {
@@ -953,7 +939,9 @@ private:
 
 public:
 
-	void preparePins() {
+	void preparePins(bool verbose) {
+
+        if (verbose) std::cout << "Midi devices connected:" << std::endl;
 
 		if (!prerollMidiPins.empty()) {
 

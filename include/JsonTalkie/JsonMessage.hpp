@@ -610,7 +610,7 @@ public:
 		uint32_t broadcast_int = static_cast<uint32_t>(broadcast_value);
 		// Broadcast number comes first
 		uint32_t message_two_digits = broadcast_int * 10 + message_int;
-		_set_two_digits_value_double_digit_number(message_two_digits, 'm');
+		_set_two_digits_value_double_digit_number('m', message_two_digits);
 	}
 
 

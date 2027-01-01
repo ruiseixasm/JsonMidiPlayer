@@ -30,6 +30,7 @@ https://github.com/ruiseixasm/JsonMidiPlayer
 
 
 enum MessageType : uint8_t {
+	TALKIE_MT_PANIC,
 	TALKIE_MT_ON,
 	TALKIE_MT_OFF,
 	TALKIE_MT_SET

@@ -57,7 +57,7 @@ int test_json_message(int all) {
 	if (json_message.get_message_value() == MessageValue::TALKIE_MSG_NOISE) {
 		std::cout << ".";
 	} else {
-		std::cout << "F";
+		std::cout << "0";
 		total_errors += 1;
 	}
 	
@@ -65,7 +65,7 @@ int test_json_message(int all) {
 	if (json_message.get_broadcast_value() == BroadcastValue::TALKIE_BC_NONE) {
 		std::cout << ".";
 	} else {
-		std::cout << "F";
+		std::cout << "1";
 		total_errors += 1;
 	}
 
@@ -74,7 +74,7 @@ int test_json_message(int all) {
 	if (json_message.get_message_value() == MessageValue::TALKIE_MSG_CALL) {
 		std::cout << ".";
 	} else {
-		std::cout << "F";
+		std::cout << "2";
 		total_errors += 1;
 	}
 
@@ -83,15 +83,15 @@ int test_json_message(int all) {
 	if (json_message.get_broadcast_value() == BroadcastValue::TALKIE_BC_REMOTE) {
 		std::cout << ".";
 	} else {
-		std::cout << "F";
+		std::cout << "3";
 		total_errors += 1;
 	}
 
-	
+
 	if (json_message.get_message_value() == MessageValue::TALKIE_MSG_CALL) {
 		std::cout << ".";
 	} else {
-		std::cout << "F";
+		std::cout << "4";
 		total_errors += 1;
 	}
 	

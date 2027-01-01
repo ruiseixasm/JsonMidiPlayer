@@ -207,10 +207,11 @@ int test_json_message(int all) {
 
 	JsonMessage json_message_without_broadcast_set;
 	json_message_without_broadcast_set.set_message_value(MessageValue::TALKIE_MSG_LIST);
+	// json_message_without_broadcast_set.write_to(console);
 
 	assert_result(
-		json_message_set.get_message_value() == MessageValue::TALKIE_MSG_LIST 
-		&& json_message_set.get_broadcast_value() == BroadcastValue::TALKIE_BC_NONE,
+		json_message_without_broadcast_set.get_message_value() == MessageValue::TALKIE_MSG_LIST 
+		&& json_message_without_broadcast_set.get_broadcast_value() == BroadcastValue::TALKIE_BC_NONE,
 		19, total_errors
 	);
 

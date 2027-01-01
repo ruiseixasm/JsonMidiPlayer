@@ -104,6 +104,20 @@ int test_json_message(int all) {
 	);
 	
 
+	json_message.deserialize_buffer("{\"m^:24,\"f\":\"JMC\",\"a\":1,\"0\":0,\"1\":0,\"2\":100,\"i\":11625,\"t\":\"mega\",\"c\":3103}", 74);
+	assert_result(
+		!json_message._validate_checksum(),
+		6, total_errors
+	);
+
+
+	json_message._try_to_reconstruct();
+	assert_result(
+		json_message._validate_checksum(),
+		7, total_errors
+	);
+
+
 	std::cout << "]" << std::endl;
 
 	return total_errors;

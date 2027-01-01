@@ -1951,7 +1951,7 @@ public:
 		// Broadcast number comes first
 		uint32_t left_number = static_cast<uint32_t>(broadcast_value);
 		uint32_t right_number = static_cast<uint32_t>(message_value);
-		_set_pair_values_double_digit_number('m', left_number, right_number);
+		return _set_pair_values_double_digit_number('m', left_number, right_number);
 	}
 
 

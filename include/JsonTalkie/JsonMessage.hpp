@@ -816,23 +816,23 @@ public:
      * @param any_char Includes any ascii char that not 'X'
      * @param one_in How many messages per each corruption
      */
-	// void _corrupt_payload(bool any_char = true, uint8_t one_in = 100) {
-	// 	static bool triggered = false;
-	// 	if (micros() % one_in == 0 && get_message_value() != MessageValue::TALKIE_MSG_ERROR) {
-	// 		if (!triggered) {
-	// 			size_t corrupted_position = millis() % _json_length;
-	// 			if (any_char) {
-	// 				char corrupted_char = static_cast<char>( (micros() + millis()) % 128 );
-	// 				_json_payload[corrupted_position] = corrupted_char;
-	// 			} else {
-	// 				_json_payload[corrupted_position] = 'X';
-	// 			}
-	// 			triggered = true;
-	// 		}
-	// 	} else {
-	// 		triggered = false;
-	// 	}
-	// }
+	void _corrupt_payload(bool any_char = true, uint8_t one_in = 100) {
+		static bool triggered = false;
+		if (micros() % one_in == 0 && get_message_value() != MessageValue::TALKIE_MSG_ERROR) {
+			if (!triggered) {
+				size_t corrupted_position = millis() % _json_length;
+				if (any_char) {
+					char corrupted_char = static_cast<char>( (micros() + millis()) % 128 );
+					_json_payload[corrupted_position] = corrupted_char;
+				} else {
+					_json_payload[corrupted_position] = 'X';
+				}
+				triggered = true;
+			}
+		} else {
+			triggered = false;
+		}
+	}
 
 
 	/**

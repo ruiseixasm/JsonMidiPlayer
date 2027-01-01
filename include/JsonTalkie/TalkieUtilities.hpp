@@ -137,4 +137,29 @@ public:
 };
 
 
+
+/**
+ * @brief Returns the number of microseconds elapsed since the program started.
+ *
+ * Emulates the Arduino `micros()` function using the C++ steady clock.
+ *
+ * @return A 32-bit unsigned microsecond counter (0-4,294,967,295).
+ *
+ * @note The counter wraps around approximately every 71.6 minutes.
+ * @note Uses `std::chrono::steady_clock` to ensure monotonic time measurement.
+ */
+inline uint32_t micros() {
+
+    // inline: Allows identical function definitions in multiple translation units.
+
+    static const auto start = std::chrono::steady_clock::now();
+
+    return static_cast<uint32_t>(
+        std::chrono::duration_cast<std::chrono::microseconds>(
+            std::chrono::steady_clock::now() - start
+        ).count()
+    );
+}
+
+
 #endif // TALKIE_UTILITIES_HPP

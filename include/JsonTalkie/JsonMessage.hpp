@@ -445,8 +445,14 @@ private:
 					size_t value_position = _get_value_position(key, colon_position) + digit;
 					_json_payload[value_position] = '0' + number;
 				}
-			} else {
-				return _set_value_number(key, number);
+			} else if (digit == 1 || digit == 0 && number > 0) {
+				uint32_t number_two_digits = number;
+				if (digit == 0) {
+					number_two_digits *= 10;
+				} else {
+					number_two_digits += 10;
+				}
+				return _set_value_number(key, number_two_digits);
 			}
 		}
 		return false;

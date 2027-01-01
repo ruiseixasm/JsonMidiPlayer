@@ -985,7 +985,6 @@ public:
 		}
 
 		sanitizeMidiPins(clockedMidiPins);
-		openMidiPorts(clockedMidiPins);
 
 		if (!prerollTalkiePins.empty()) {
 
@@ -1342,6 +1341,8 @@ public:
 	void loopPlaylist(int loops) {
 
 		if (!prerollPlayerPins.empty() || !clockedPlayerPins.empty()) {
+
+			openMidiPorts(clockedMidiPins);	// Opens all the necessary Clocked Midi Ports at the very end!
 
 			const uint32_t prerollLengthTicks = clocking.getPrerollLengthTicks();
 			const double prerollLengthTime_ms = clocking.getPrerollLengthTime_ms();

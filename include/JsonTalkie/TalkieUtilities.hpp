@@ -77,4 +77,64 @@ bool setNumber(const std::string& value, T& number) {
 }
 
 
+
+/**
+ * @brief Abstract interface for writing byte sequences.
+ *
+ * Provides a lightweight, Arduino-compatible `Print` interface for
+ * writing binary data to an output destination.
+ *
+ * @note Derived classes must implement the `write()` method.
+ * @note The interface does not manage the output destination's lifetime.
+ */
+class Print {
+public:
+
+    /**
+     * @brief Virtual destructor.
+     *
+     * Ensures proper destruction of derived classes through a base-class pointer.
+     */
+    virtual ~Print() = default;
+
+    /**
+     * @brief Writes a sequence of bytes to the output destination.
+     *
+     * @param buffer Pointer to the byte sequence to write.
+     * @param size Number of bytes to write.
+     *
+     * @return Number of bytes successfully written.
+     *
+     * @note Returns the number of bytes actually written, which may be
+     *       smaller than the requested size.
+     */
+    virtual size_t write(const uint8_t* buffer, size_t size) = 0;
+};
+
+
+
+/**
+ * @brief Print implementation that writes bytes to the standard output.
+ *
+ * Implements the `Print` interface using `std::cout`.
+ */
+class ConsolePrint : public Print {
+public:
+
+    /**
+     * @brief Writes a sequence of bytes to the standard output.
+     *
+     * @param buffer Pointer to the byte sequence to write.
+     * @param size Number of bytes to write.
+     *
+     * @return Number of bytes written, or 0 if the output stream fails.
+     */
+    size_t write(const uint8_t* buffer, size_t size) override {
+        std::cout.write(reinterpret_cast<const char*>(buffer), size);
+
+        return std::cout ? size : 0;
+    }
+};
+
+
 #endif // TALKIE_UTILITIES_HPP

@@ -32,7 +32,7 @@ https://github.com/ruiseixasm/JsonMidiPlayer
  * 
  * @author Rui Seixas Monteiro
  * @date Created: 2026-01-15
- * @version 2.0.1
+ * @version 3.0.0
  */
 
 #ifndef JSON_MESSAGE_HPP
@@ -777,12 +777,12 @@ public:
      * @param out Print interface (Serial, File, etc.)
      * @return true if all bytes written successfully
      */
-	// bool write_to(Print& out) const {
-	// 	if (_json_length) {
-	// 		return out.write(reinterpret_cast<const uint8_t*>(_json_payload), _json_length) == _json_length;
-	// 	}
-	// 	return false;
-	// }
+	bool write_to(Print& out) const {
+		if (_json_length) {
+			return out.write(reinterpret_cast<const uint8_t*>(_json_payload), _json_length) == _json_length;
+		}
+		return false;
+	}
 
 
     /**

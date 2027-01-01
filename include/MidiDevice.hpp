@@ -51,7 +51,7 @@ class MidiDevice {
         MidiDevice &operator=(const MidiDevice &) = delete;
     
 
-        void openPort() {
+        bool openPort() {
 			if (!opened_port && !unavailable_device) {
 				try {
 					midiOut.openPort(port);
@@ -62,6 +62,7 @@ class MidiDevice {
 					std::cerr << "\t[FAIL] Device '" << name << "' is unavailable" << std::endl;
 				}
 			}
+			return opened_port;
 		}
 
 

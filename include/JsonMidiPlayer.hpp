@@ -985,6 +985,7 @@ public:
 		}
 
 		sanitizeMidiPins(clockedMidiPins);
+		openMidiPorts(clockedMidiPins);
 
 		if (!prerollTalkiePins.empty()) {
 
@@ -1090,88 +1091,102 @@ public:
 			// MTC Devices
 			for (const auto& device : mtc_devices) {
 
-				// =========================================================================
-				// 1. SEND BIG MESSAGE ONLY ONCE (At tick zero, before the loop)
-				// =========================================================================
+				//
+				// Where the Device Port is connected/opened (Main reason for errors)
+				//
+				auto port_opening_start = std::chrono::steady_clock::now();
 
-				// Needs to be explicit concerning the `std::vector<uint8_t>`
-				mtcMidiPins.emplace_back(0.0, device,
-					std::vector<uint8_t>{ 0xF0, 0x7F, 0x7F, 0x01, 0x01, fullFrameHourByte, 0x00, 0x00, 0x00, 0xF7 },
-					clock_start_priority
-				);
-				added_messages++;
+				bool opened_port = device->openPort();	// If already opened it does nothing (NO repeated openings)
 
-				// =========================================================================
-				// 2. AFTERWARDS, KEEPS SENDING ONLY THE SHORT MESSAGES (120 per second)
-				// =========================================================================
-				int totalQuarterFrames = static_cast<int>(std::floor(totalDurationMs / ms_per_quarter_frame));
+				auto port_opening_finish = std::chrono::steady_clock::now();
+				auto port_processing_time = std::chrono::duration_cast<std::chrono::milliseconds>(port_opening_finish - port_opening_start);
+				play_reporting.ports_opening += port_processing_time.count();
 
-				for (int qfCount = 0; qfCount <= totalQuarterFrames; ++qfCount) {
-					int index = qfCount % 8;
-					int totalFramesInTrack = qfCount / 4;
+				if (opened_port) {	// No need to add pins for unopened Midi Ports
 
 					// =========================================================================
-					// *** CHANGED: 29.97 DROP-FRAME TIME CODE CALCULATION ***
-					// =========================================================================
-					int frame;
-					int totalSeconds;
-					int second;
-					int totalMinutes;
-					int minute;
-					int hour;
-
-					if (mtc_fps == 29) {
-						// *** 29.97 DF: two frame numbers are skipped at the start of
-						// *** every minute except minutes 00, 10, 20, 30, 40 and 50.
-						int tenMinuteBlocks = totalFramesInTrack / 17982;
-						int remainingFrames = totalFramesInTrack % 17982;
-
-						int droppedFrames = tenMinuteBlocks * 18;
-
-						if (remainingFrames >= 1800) {
-							droppedFrames += 2 * ((remainingFrames - 1800) / 1798 + 1);
-						}
-
-						int timecodeFrames = totalFramesInTrack + droppedFrames;
-
-						frame = timecodeFrames % 30;
-						totalSeconds = timecodeFrames / 30;
-						second = totalSeconds % 60;
-						totalMinutes = totalSeconds / 60;
-						minute = totalMinutes % 60;
-						hour = totalMinutes / 60;
-					}
-					else {
-						// *** UNCHANGED: NORMAL NON-DROP-FRAME CALCULATION ***
-						frame  = totalFramesInTrack % fps_value;
-						totalSeconds = totalFramesInTrack / fps_value;
-						second = totalSeconds % 60;
-						totalMinutes = totalSeconds / 60;
-						minute = totalMinutes % 60;
-						hour   = totalMinutes / 60;
-					}
-					// =========================================================================
-					// *** END OF CHANGED SECTION ***
+					// 1. SEND BIG MESSAGE ONLY ONCE (At tick zero, before the loop)
 					// =========================================================================
 
-					uint8_t dataNibble = 0;
-					switch (index) {
-						case 0: dataNibble = frame & 0x0F; break;
-						case 1: dataNibble = (frame >> 4) & 0x0F; break;
-						case 2: dataNibble = second & 0x0F; break;
-						case 3: dataNibble = (second >> 4) & 0x0F; break;
-						case 4: dataNibble = minute & 0x0F; break;
-						case 5: dataNibble = (minute >> 4) & 0x0F; break;
-						case 6: dataNibble = hour & 0x0F; break;
-						case 7: dataNibble = ((hour >> 4) & 0x01) | ((fps_type & 0x03) << 1); break;
-					}
-					uint8_t dataByte = (index << 4) | (dataNibble & 0x0F);
-
-					double triggerTimeMs = qfCount * ms_per_quarter_frame;
-
-					// HERE: Only 2 bytes are sent with an interval of 8.33ms
-					mtcMidiPins.emplace_back(triggerTimeMs, device, std::vector<uint8_t>{0xF1, dataByte}, clock_timing_priority);
+					// Needs to be explicit concerning the `std::vector<uint8_t>`
+					mtcMidiPins.emplace_back(0.0, device,
+						std::vector<uint8_t>{ 0xF0, 0x7F, 0x7F, 0x01, 0x01, fullFrameHourByte, 0x00, 0x00, 0x00, 0xF7 },
+						clock_start_priority
+					);
 					added_messages++;
+
+					// =========================================================================
+					// 2. AFTERWARDS, KEEPS SENDING ONLY THE SHORT MESSAGES (120 per second)
+					// =========================================================================
+					int totalQuarterFrames = static_cast<int>(std::floor(totalDurationMs / ms_per_quarter_frame));
+
+					for (int qfCount = 0; qfCount <= totalQuarterFrames; ++qfCount) {
+						int index = qfCount % 8;
+						int totalFramesInTrack = qfCount / 4;
+
+						// =========================================================================
+						// *** CHANGED: 29.97 DROP-FRAME TIME CODE CALCULATION ***
+						// =========================================================================
+						int frame;
+						int totalSeconds;
+						int second;
+						int totalMinutes;
+						int minute;
+						int hour;
+
+						if (mtc_fps == 29) {
+							// *** 29.97 DF: two frame numbers are skipped at the start of
+							// *** every minute except minutes 00, 10, 20, 30, 40 and 50.
+							int tenMinuteBlocks = totalFramesInTrack / 17982;
+							int remainingFrames = totalFramesInTrack % 17982;
+
+							int droppedFrames = tenMinuteBlocks * 18;
+
+							if (remainingFrames >= 1800) {
+								droppedFrames += 2 * ((remainingFrames - 1800) / 1798 + 1);
+							}
+
+							int timecodeFrames = totalFramesInTrack + droppedFrames;
+
+							frame = timecodeFrames % 30;
+							totalSeconds = timecodeFrames / 30;
+							second = totalSeconds % 60;
+							totalMinutes = totalSeconds / 60;
+							minute = totalMinutes % 60;
+							hour = totalMinutes / 60;
+						}
+						else {
+							// *** UNCHANGED: NORMAL NON-DROP-FRAME CALCULATION ***
+							frame  = totalFramesInTrack % fps_value;
+							totalSeconds = totalFramesInTrack / fps_value;
+							second = totalSeconds % 60;
+							totalMinutes = totalSeconds / 60;
+							minute = totalMinutes % 60;
+							hour   = totalMinutes / 60;
+						}
+						// =========================================================================
+						// *** END OF CHANGED SECTION ***
+						// =========================================================================
+
+						uint8_t dataNibble = 0;
+						switch (index) {
+							case 0: dataNibble = frame & 0x0F; break;
+							case 1: dataNibble = (frame >> 4) & 0x0F; break;
+							case 2: dataNibble = second & 0x0F; break;
+							case 3: dataNibble = (second >> 4) & 0x0F; break;
+							case 4: dataNibble = minute & 0x0F; break;
+							case 5: dataNibble = (minute >> 4) & 0x0F; break;
+							case 6: dataNibble = hour & 0x0F; break;
+							case 7: dataNibble = ((hour >> 4) & 0x01) | ((fps_type & 0x03) << 1); break;
+						}
+						uint8_t dataByte = (index << 4) | (dataNibble & 0x0F);
+
+						double triggerTimeMs = qfCount * ms_per_quarter_frame;
+
+						// HERE: Only 2 bytes are sent with an interval of 8.33ms
+						mtcMidiPins.emplace_back(triggerTimeMs, device, std::vector<uint8_t>{0xF1, dataByte}, clock_timing_priority);
+						added_messages++;
+					}
 				}
 			}
 			if (!mtcMidiPins.empty()) {
@@ -1190,8 +1205,6 @@ public:
 				};
 
 				clockedPlayerPins.sort(comparePins);
-
-				openMidiPorts(mtcMidiPins);	// Opens all the necessary mtcMidiPins Midi Ports!
 			}
 		}
 	}
@@ -1343,8 +1356,6 @@ public:
 	void loopPlaylist(int loops) {
 
 		if (!prerollPlayerPins.empty() || !clockedPlayerPins.empty()) {
-
-			openMidiPorts(clockedMidiPins);	// Opens all the necessary Clocked Midi Ports at the very end!
 
 			const uint32_t prerollLengthTicks = clocking.getPrerollLengthTicks();
 			const double prerollLengthTime_ms = clocking.getPrerollLengthTime_ms();

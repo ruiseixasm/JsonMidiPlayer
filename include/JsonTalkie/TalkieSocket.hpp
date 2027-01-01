@@ -42,6 +42,25 @@ https://github.com/ruiseixasm/JsonMidiPlayer
 #include <cstring>
 
 
+
+// Windows Winsock headers need to be included in the wrong order.
+
+// Windows has two networking headers:
+// - winsock.h — the older Winsock 1 API.
+// - winsock2.h — the newer Winsock 2 API.
+
+// Include winsock2.h before any header that might indirectly include winsock.h.
+
+// #include <winsock2.h>
+// #include <ws2tcpip.h>
+// #include <windows.h>
+
+// If another header is bringing in the old Winsock header,
+// 	the correct fix is to identify that include and prevent it from being included before winsock2.h.
+
+// error C2011: 'sockaddr': redefinição do tipo 'struct'
+
+
 #ifdef _WIN32
     #ifndef NOMINMAX
         #define NOMINMAX

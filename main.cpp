@@ -14,6 +14,13 @@ https://github.com/ruiseixasm/JsonMidiCreator
 https://github.com/ruiseixasm/JsonMidiPlayer
 */
 
+
+// Include order, useful convention:
+// 	1. The corresponding header (in .cpp files), if applicable.
+// 	2. Your own project headers.
+// 	3. Third-party library headers.
+// 	4. Standard library headers.
+
 #include "JsonMidiPlayer.hpp"
 
 #include <iostream>

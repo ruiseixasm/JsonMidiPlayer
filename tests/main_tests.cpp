@@ -62,6 +62,8 @@ int test_json_message(int all) {
 
 	std::cout << "\tTesting JsonTalkie/JsonMessage.hpp: [";
 
+	ConsolePrint console;
+
 
 	JsonMessage json_message;
 	assert_result(
@@ -98,13 +100,16 @@ int test_json_message(int all) {
 
 	// {"m":24,"f":"JMC","a":1,"0":0,"1":0,"2":100,"i":11625,"t":"mega","c":3103}	74 chars
 	json_message.deserialize_buffer("{\"m\":24,\"f\":\"JMC\",\"a\":1,\"0\":0,\"1\":0,\"2\":100,\"i\":11625,\"t\":\"mega\",\"c\":3103}", 74);
+	// json_message.write_to(console);
 	assert_result(
 		json_message._validate_checksum(),
 		5, total_errors
 	);
 
 
+	json_message.deserialize_buffer("{\"m\":24,\"f\":\"JMC\",\"a\":1,\"0\":0,\"1\":0,\"2\":100,\"i\":11625,\"t\":\"mega\",\"c\":3103}", 74);
 	json_message._try_to_reconstruct();
+	// json_message.write_to(console);
 	assert_result(
 		json_message._validate_checksum(),
 		6, total_errors
@@ -119,10 +124,21 @@ int test_json_message(int all) {
 	);
 
 
+	json_message.deserialize_buffer("{\"m^:24,\"f\":\"JMC\",\"a\":1,\"0\":0,\"1\":0,\"2\":100,\"i\":11625,\"t\":\"mega\",#c\":3103}", 74);
 	json_message._try_to_reconstruct();
+	// json_message.write_to(console);
 	assert_result(
 		json_message._validate_checksum(),
 		8, total_errors
+	);
+
+
+	json_message.deserialize_buffer("{\"m^:24,\"f\":\"JMC\",\"a\":1,\"0\":0,\"1\":0,\"2\":100,\"i\":11625,\"t\":=mega\",\"c\":3103}", 74);
+	json_message._try_to_reconstruct();
+	// json_message.write_to(console);
+	assert_result(
+		json_message._validate_checksum(),
+		9, total_errors
 	);
 
 

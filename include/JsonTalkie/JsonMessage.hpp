@@ -315,19 +315,20 @@ private:
     /**
      * @brief Get numeric value for a double digit field value
      * @param key Key to get
+     * @param place the place of the number
      * @param colon_position Optional hint for colon position
      * @return By being a double digit number, returns an `uint8_t` number type
      */
-	uint8_t _get_value_double_digit_number(char key, uint8_t digit, size_t colon_position = 4) const {
+	uint8_t _get_value_double_digit_number(char key, uint8_t place, size_t colon_position = 4) const {
 		uint8_t single_digit_number = 0;
-		if (digit < 2) {
-			size_t value_position = _get_value_position(key, colon_position) + digit;
+		if (place < 2) {
+			size_t value_position = _get_value_position(key, colon_position) + place;
 			if (value_position) {
 				single_digit_number = _json_payload[value_position] - '0';
 				if (single_digit_number > 9) return 0;
 			}
 		}
-		if (single_digit_number == 0 && digit == 0) {
+		if (single_digit_number == 0 && place == 0) {
 			single_digit_number = 1;	// First of two has to be 1 at least (json numbers format)
 		}
 		return single_digit_number;
@@ -454,26 +455,51 @@ private:
      * @brief Set numeric value for a double digit field value
      * @param key Key to set
      * @param number Numeric value
+     * @param place the place of the number
      * @param colon_position Optional hint for colon position
      * @return true if successful, false if buffer too small
      * 
      * @note If key exists, the value is replaced. Otherwise, it's added before closing brace.
      */
-	bool _set_value_double_digit_number(char key, uint32_t number, uint8_t digit, size_t colon_position = 4) {
+	bool _set_value_double_digit_number(char key, uint32_t number, uint8_t place, size_t colon_position = 4) {
 		if (number < 10) {
 			colon_position = _get_colon_position(key, colon_position);
 			if (colon_position) {
-				if (digit == 1 || digit == 0 && number > 0) {
-					size_t value_position = _get_value_position(key, colon_position) + digit;
+				if (place == 1 || place == 0 && number > 0) {
+					size_t value_position = _get_value_position(key, colon_position) + place;
 					_json_payload[value_position] = '0' + number;
 				}
-			} else if (digit == 1 || digit == 0 && number > 0) {
+			} else if (place == 1 || place == 0 && number > 0) {
 				uint32_t number_two_digits = number;
-				if (digit == 0) {
+				if (place == 0) {
 					number_two_digits *= 10;
 				} else {
 					number_two_digits += 10;
 				}
+				return _set_value_number(key, number_two_digits);
+			}
+		}
+		return false;
+	}
+
+
+    /**
+     * @brief Set two digits numeric value for a double digit field value
+     * @param key Key to set
+     * @param number_two_digits Numeric value
+     * @param colon_position Optional hint for colon position
+     * @return true if successful, false if buffer too small
+     * 
+     * @note If key exists, the value is replaced. Otherwise, it's added before closing brace.
+     */
+	bool _set_two_digits_value_double_digit_number(char key, uint32_t number_two_digits, size_t colon_position = 4) {
+		if (number_two_digits < 100 && number_two_digits > 9) {
+			colon_position = _get_colon_position(key, colon_position);
+			if (colon_position) {
+				size_t value_position = _get_value_position(key, colon_position);
+				_json_payload[value_position] = '0' + number_two_digits / 10;
+				_json_payload[value_position + 1] = '0' + (number_two_digits - number_two_digits / 10 * 10);
+			} else {
 				return _set_value_number(key, number_two_digits);
 			}
 		}

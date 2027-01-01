@@ -441,7 +441,7 @@ private:
 		if (number < 10) {
 			colon_position = _get_colon_position(key, colon_position);
 			if (colon_position) {
-				if (digit < 2) {
+				if (digit == 1 || digit == 0 && number > 0) {
 					size_t value_position = _get_value_position(key, colon_position) + digit;
 					_json_payload[value_position] = '0' + number;
 				}

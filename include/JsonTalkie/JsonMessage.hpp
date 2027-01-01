@@ -1462,8 +1462,9 @@ public:
      * @note This method checks if the broadcast_value number exists and is well defined
      */
 	bool try_read_broadcast_value(BroadcastValue* broadcast_value) const {
-		uint32_t json_value = _get_value_double_digit_number('m', 0);
-		if (json_value > 0) {
+		size_t colon_position = _get_colon_position('m');
+		if (colon_position > 0) {
+			uint8_t json_value = _get_value_double_digit_number('m', 0, colon_position);
 			uint32_t last_value = static_cast<uint32_t>( BroadcastValue::TALKIE_BC_SELF );
 			if (json_value > 0 && json_value <= last_value) {
 				*broadcast_value = static_cast<BroadcastValue>(json_value);

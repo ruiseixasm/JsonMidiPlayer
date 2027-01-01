@@ -23,6 +23,7 @@ https://github.com/ruiseixasm/JsonMidiPlayer
 #include <vector>
 #include <string>
 #include <unordered_map>
+#include <chrono>               // Include for std::chrono::seconds
 
 
 class MidiPin;
@@ -54,7 +55,14 @@ class MidiDevice {
     
 
         bool openPort() {
+
 			if (!opened_port && !unavailable_device) {
+
+				//
+				// Where the Device Port is connected/opened (Main reason for errors)
+				//
+				auto port_opening_start = std::chrono::steady_clock::now();
+
 				try {
 					midiOut.openPort(port);
 					opened_port = true;
@@ -63,6 +71,10 @@ class MidiDevice {
 					unavailable_device = true;
 					std::cerr << "\t[FAIL] Device '" << name << "' is unavailable" << std::endl;
 				}
+
+				auto port_opening_finish = std::chrono::steady_clock::now();
+				auto port_processing_time = std::chrono::duration_cast<std::chrono::milliseconds>(port_opening_finish - port_opening_start);
+				*ports_opening += port_processing_time.count();
 			}
 			return opened_port;
 		}

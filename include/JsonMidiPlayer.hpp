@@ -942,20 +942,11 @@ private:
 
 		for (auto pin_it = midiPins.begin(); pin_it != midiPins.end(); ++pin_it) {
 			
-			//
-			// Where the Device Port is connected/opened (Main reason for errors)
-			//
-			auto port_opening_start = std::chrono::steady_clock::now();
-
 			// Auxiliary variables
 			MidiPin &pluck_pin = *pin_it;	// Just an handy conversion
 			MidiDevice* pluck_device = pluck_pin.getDevice();
 
 			pluck_device->openPort();	// If already opened it does nothing (NO repeated openings)
-
-			auto port_opening_finish = std::chrono::steady_clock::now();
-			auto port_processing_time = std::chrono::duration_cast<std::chrono::milliseconds>(port_opening_finish - port_opening_start);
-			play_reporting.ports_opening += port_processing_time.count();
 		}
 	}
 

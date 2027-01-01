@@ -486,7 +486,8 @@ private:
     /**
      * @brief Set two digits numeric value for a double digit field value
      * @param key Key to set
-     * @param number_two_digits Numeric value
+     * @param left_number Left side numeric value
+     * @param right_number Right side numeric value
      * @param colon_position Optional hint for colon position
      * @return true if successful, false if buffer too small
      * 
@@ -1920,6 +1921,16 @@ public:
 
 
     /**
+     * @brief Set recover message type
+     * @param message_value Message type enum
+     * @return true if field exists and was updated
+     */
+	bool set_recover_message_value(MessageValue message_value) {
+		return _set_value_double_digit_number('M', static_cast<uint32_t>(message_value), 1);
+	}
+
+
+    /**
      * @brief Set broadcast type
      * @param broadcast_value Broadcast type enum
      * @return true if successful
@@ -1930,12 +1941,16 @@ public:
 
 
     /**
-     * @brief Set recover message type
+     * @brief Set broadcast type
      * @param message_value Message type enum
-     * @return true if field exists and was updated
+     * @param broadcast_value Broadcast type enum
+     * @return true if successful
      */
-	bool set_recover_message_value(MessageValue message_value) {
-		return _set_value_double_digit_number('M', static_cast<uint32_t>(message_value), 1);
+	bool set_message_broadcast_pair_value(MessageValue message_value, BroadcastValue broadcast_value) {
+		// Broadcast number comes first
+		uint32_t left_number = static_cast<uint32_t>(broadcast_value);
+		uint32_t right_number = static_cast<uint32_t>(message_value);
+		_set_pair_values_double_digit_number('m', left_number, right_number);
 	}
 
 

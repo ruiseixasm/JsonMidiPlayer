@@ -1434,7 +1434,12 @@ public:
      * @return BroadcastValue enum, or TALKIE_BC_NONE if invalid
      */
 	BroadcastValue get_broadcast_value() const {
-		return static_cast<BroadcastValue>( _get_value_single_digit_number('b') );
+		int broadcast_value = _get_value_single_digit_number('b');
+		// Broadcast value being the first digit of two, can't be 0, so, 0 must become 1, the default
+		if (broadcast_value == 0) {
+			broadcast_value = 1;
+		}
+		return static_cast<BroadcastValue>( broadcast_value );
 	}
 
 

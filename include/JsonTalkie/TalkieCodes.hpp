@@ -129,10 +129,10 @@ struct TalkieCodes {
      * through the environment.
      */
     enum BroadcastValue : uint8_t {
-        TALKIE_BC_NONE,    ///< No broadcast, the message is dropped
-        TALKIE_BC_REMOTE,  ///< Broadcast to remote talkers
-        TALKIE_BC_LOCAL,   ///< Broadcast within local network talkers
-        TALKIE_BC_SELF     ///< Broadcast to self only (loopback)
+        TALKIE_BC_NONE = 1,	///< No broadcast, the message is dropped
+        TALKIE_BC_REMOTE,  	///< Broadcast to remote talkers
+        TALKIE_BC_LOCAL,   	///< Broadcast within local network talkers
+        TALKIE_BC_SELF     	///< Broadcast to self only (loopback)
     };
 
 

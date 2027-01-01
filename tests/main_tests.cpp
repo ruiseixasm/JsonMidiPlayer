@@ -94,6 +94,13 @@ int test_json_message(int all) {
 		json_message.get_message_value() == MessageValue::TALKIE_MSG_CALL,
 		4, total_errors
 	);
+
+
+	json_message.deserialize_buffer("{\"m\":24,\"f\":\"JMC\",\"a\":1,\"0\":0,\"1\":0,\"2\":100,\"i\":11625,\"t\":\"mega\",\"c\":3103}", TALKIE_BUFFER_SIZE);
+	assert_result(
+		json_message._validate_checksum(),
+		5, total_errors
+	);
 	
 
 	std::cout << "]" << std::endl;

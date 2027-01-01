@@ -936,7 +936,7 @@ public:
      */
 	bool _try_to_reconstruct() {
 		bool repeated_keys = false;
-		// All but 'm' keys are a single char keys, 'm' keys are two digit char keys
+		// All keys are a single char keys (keys like "t" or "m")
 		_json_payload[0] = '{';
 		_json_payload[1] = '"';
 		_json_payload[3] = '"';
@@ -944,9 +944,9 @@ public:
 		char previous_key = _json_payload[2];
 		size_t position_i = 0;
 		size_t position_c = 0;
-		// {"m":4,"b":1,"t":"green","a":"off","f":"esp","i":36843}
-		for (size_t json_i = 6; json_i < _json_length; ++json_i) {	// 4 because it's the shortest position possible for ':'
-			if (json_i + 4 < _json_length &&	// All keys are a single char keys
+		// {"m":24,"t":"green","a":"off","f":"esp","i":36843}
+		for (size_t json_i = 6; json_i < _json_length; ++json_i) {	// 4 because it's the shortest position possible for the first ':'
+			if (json_i + 4 < _json_length &&	// All keys are a single char keys (keys like "t" or "m")
 				_json_payload[json_i] == ',' && _json_payload[json_i + 1] == '"' && _json_payload[json_i + 3] == '"') {
 
 				_json_payload[json_i + 4] = ':';

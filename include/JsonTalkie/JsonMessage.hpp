@@ -606,8 +606,11 @@ public:
      */
 	JsonMessage(MessageValue message_value, BroadcastValue broadcast_value) {
 		_reset();	// Initiate with the bare minimum
-		set_message_value(message_value);
-		set_broadcast_value(broadcast_value);
+		uint32_t message_int = static_cast<uint32_t>(message_value);
+		uint32_t broadcast_int = static_cast<uint32_t>(broadcast_value);
+		// Broadcast number comes first
+		uint32_t message_two_digits = broadcast_int * 10 + message_int;
+		_set_two_digits_value_double_digit_number(message_two_digits, 'm');
 	}
 
 

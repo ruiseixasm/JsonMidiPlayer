@@ -151,6 +151,13 @@ int test_json_message(int all) {
 	);
 
 
+	JsonMessage json_message_2(MessageValue::TALKIE_MSG_CALL, BroadcastValue::TALKIE_BC_REMOTE);
+	assert_result(
+		json_message_2.get_message_value() == MessageValue::TALKIE_MSG_CALL && json_message_2.get_broadcast_value() == BroadcastValue::TALKIE_BC_REMOTE,
+		11, total_errors
+	);
+
+
 	std::cout << "]" << std::endl;
 
 	return total_errors;
@@ -197,7 +204,7 @@ int main(int argc, char *argv[]) {
 
     // Add tests here.
 
-	test_json_message(all);
+	total_errors += test_json_message(all);
 
     std::cout << "Tests completed with a total of " << total_errors << " errors!" << std::endl;
 

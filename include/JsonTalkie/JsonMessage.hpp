@@ -1441,6 +1441,33 @@ public:
 
 
     /**
+     * @brief Get broadcast type
+     * @return BroadcastValue enum, or TALKIE_BC_NONE if invalid
+     */
+	BroadcastValue get_broadcast_value() const {
+		return static_cast<BroadcastValue>( _get_value_double_digit_number('m', 0) );
+	}
+
+
+    /**
+     * @brief Get the broadcast_value
+     * @param broadcast_value Pointer to a BroadcastValue variable
+     * @return false if no valid BroadcastValue was found
+     * 
+     * @note This method checks if the number is well terminated and bounded
+     */
+	bool get_broadcast_value(BroadcastValue* broadcast_value) const {
+		uint32_t json_number;
+		uint32_t self_number = static_cast<uint32_t>( BroadcastValue::TALKIE_BC_SELF );
+		if (_get_value_number('b', &json_number) && json_number <= self_number) {
+			*broadcast_value = static_cast<BroadcastValue>(json_number);
+			return true;
+		}
+		return false;
+	}
+
+
+    /**
      * @brief Get checksum number
      * @return Checksum 16-bit value (0-65535)
      */
@@ -1508,33 +1535,6 @@ public:
      */
 	bool get_timestamp(uint16_t* timestamp) const {
 		return get_identity(timestamp);
-	}
-
-
-    /**
-     * @brief Get broadcast type
-     * @return BroadcastValue enum, or TALKIE_BC_NONE if invalid
-     */
-	BroadcastValue get_broadcast_value() const {
-		return static_cast<BroadcastValue>( _get_value_double_digit_number('m', 0) );
-	}
-
-
-    /**
-     * @brief Get the broadcast_value
-     * @param broadcast_value Pointer to a BroadcastValue variable
-     * @return false if no valid BroadcastValue was found
-     * 
-     * @note This method checks if the number is well terminated and bounded
-     */
-	bool get_broadcast_value(BroadcastValue* broadcast_value) const {
-		uint32_t json_number;
-		uint32_t self_number = static_cast<uint32_t>( BroadcastValue::TALKIE_BC_SELF );
-		if (_get_value_number('b', &json_number) && json_number <= self_number) {
-			*broadcast_value = static_cast<BroadcastValue>(json_number);
-			return true;
-		}
-		return false;
 	}
 
 
@@ -1920,6 +1920,16 @@ public:
 
 
     /**
+     * @brief Set broadcast type
+     * @param broadcast_value Broadcast type enum
+     * @return true if successful
+     */
+	bool set_broadcast_value(BroadcastValue broadcast_value) {
+		return _set_value_double_digit_number('m', static_cast<uint32_t>(broadcast_value), 0);
+	}
+
+
+    /**
      * @brief Set recover message type
      * @param message_value Message type enum
      * @return true if field exists and was updated
@@ -2015,16 +2025,6 @@ public:
      */
 	bool set_action_index(uint8_t index) {
 		return _set_value_number('a', index);
-	}
-
-
-    /**
-     * @brief Set broadcast type
-     * @param broadcast_value Broadcast type enum
-     * @return true if successful
-     */
-	bool set_broadcast_value(BroadcastValue broadcast_value) {
-		return _set_value_double_digit_number('m', static_cast<uint32_t>(broadcast_value), 0);
 	}
 
 

@@ -111,6 +111,7 @@ int test_json_message(int all) {
 	);
 	
 
+	// {"m^:24,"f":"JMC","a":1,"0":0,"1":0,"2":100,"i":11625,"t":"mega","c":3103}	74 chars
 	json_message.deserialize_buffer("{\"m^:24,\"f\":\"JMC\",\"a\":1,\"0\":0,\"1\":0,\"2\":100,\"i\":11625,\"t\":\"mega\",\"c\":3103}", 74);
 	assert_result(
 		!json_message._validate_checksum(),

@@ -157,6 +157,20 @@ int test_json_message(int all) {
 		11, total_errors
 	);
 
+	
+	JsonMessage json_message_copy(json_message_2);
+	assert_result(
+		json_message_copy.get_message_value() == MessageValue::TALKIE_MSG_CALL && json_message_copy.get_broadcast_value() == BroadcastValue::TALKIE_BC_REMOTE,
+		12, total_errors
+	);
+
+
+	JsonMessage json_message_set = json_message_copy;
+	assert_result(
+		json_message_set.get_message_value() == MessageValue::TALKIE_MSG_CALL && json_message_set.get_broadcast_value() == BroadcastValue::TALKIE_BC_REMOTE,
+		13, total_errors
+	);
+
 
 	std::cout << "]" << std::endl;
 

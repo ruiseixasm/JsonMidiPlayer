@@ -192,18 +192,15 @@ int test_json_message(int all) {
 
 	BroadcastValue broadcast_value = BroadcastValue::TALKIE_BC_REMOTE;
 	JsonMessage json_message_empty;
-	json_message_empty._try_read_broadcast_value(&broadcast_value);
 
 	assert_result(
-		broadcast_value == BroadcastValue::TALKIE_BC_REMOTE,
+		!json_message_empty._try_read_broadcast_value(&broadcast_value) && broadcast_value == BroadcastValue::TALKIE_BC_REMOTE,
 		17, total_errors
 	);
 
 
-	json_message_set._try_read_broadcast_value(&broadcast_value);
-
 	assert_result(
-		broadcast_value == BroadcastValue::TALKIE_BC_LOCAL,
+		json_message_set._try_read_broadcast_value(&broadcast_value) && broadcast_value == BroadcastValue::TALKIE_BC_LOCAL,
 		18, total_errors
 	);
 

@@ -151,7 +151,7 @@ int test_json_message(int all) {
 	);
 
 
-	JsonMessage json_message_2(MessageValue::TALKIE_MSG_CALL, BroadcastValue::TALKIE_BC_REMOTE);
+	JsonMessage json_message_2(BroadcastValue::TALKIE_BC_REMOTE, MessageValue::TALKIE_MSG_CALL);
 	assert_result(
 		json_message_2.get_message_value() == MessageValue::TALKIE_MSG_CALL && json_message_2.get_broadcast_value() == BroadcastValue::TALKIE_BC_REMOTE,
 		11, total_errors

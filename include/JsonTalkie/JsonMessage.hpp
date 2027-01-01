@@ -605,7 +605,7 @@ public:
      * 
      * Initializes with mandatory parameters
      */
-	JsonMessage(MessageValue message_value, BroadcastValue broadcast_value) {
+	JsonMessage(BroadcastValue broadcast_value, MessageValue message_value) {
 		_reset();	// Initiate with the bare minimum
 		// Broadcast number comes first
 		uint32_t left_number = static_cast<uint32_t>(broadcast_value);
@@ -1943,11 +1943,11 @@ public:
 
     /**
      * @brief Set broadcast type
-     * @param message_value Message type enum
      * @param broadcast_value Broadcast type enum
+     * @param message_value Message type enum
      * @return true if successful
      */
-	bool set_message_broadcast_pair_value(MessageValue message_value, BroadcastValue broadcast_value) {
+	bool set_message_broadcast_pair_value(BroadcastValue broadcast_value, MessageValue message_value) {
 		// Broadcast number comes first
 		uint32_t left_number = static_cast<uint32_t>(broadcast_value);
 		uint32_t right_number = static_cast<uint32_t>(message_value);

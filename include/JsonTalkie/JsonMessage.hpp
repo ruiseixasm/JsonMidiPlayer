@@ -328,9 +328,6 @@ private:
 				if (single_digit_number > 9) return 0;
 			}
 		}
-		if (single_digit_number == 0 && place == 0) {
-			single_digit_number = 1;	// First of two has to be 1 at least (json numbers format)
-		}
 		return single_digit_number;
 	}
 
@@ -1449,7 +1446,11 @@ public:
      * @return BroadcastValue enum, or TALKIE_BC_NONE if invalid
      */
 	BroadcastValue get_broadcast_value() const {
-		return static_cast<BroadcastValue>( _get_value_double_digit_number('m', 0) );
+		uint8_t single_digit_number = static_cast<BroadcastValue>( _get_value_double_digit_number('m', 0) );
+		if (single_digit_number == 0) {
+			single_digit_number = 1;	// First of two has to be 1 at least (json numbers format)
+		}
+		return static_cast<BroadcastValue>( single_digit_number );
 	}
 
 

@@ -1461,7 +1461,7 @@ public:
      * 
      * @note This method checks if the broadcast_value number exists and is well defined
      */
-	bool try_read_broadcast_value(BroadcastValue* broadcast_value) const {
+	bool _try_read_broadcast_value(BroadcastValue* broadcast_value) const {
 		size_t colon_position = _get_colon_position('m');
 		if (colon_position > 0) {
 			uint8_t json_value = _get_value_double_digit_number('m', 0, colon_position);

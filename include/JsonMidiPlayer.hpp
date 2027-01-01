@@ -1190,6 +1190,8 @@ public:
 				};
 
 				clockedPlayerPins.sort(comparePins);
+
+				openMidiPorts(mtcMidiPins);	// Opens all the necessary mtcMidiPins Midi Ports!
 			}
 		}
 	}

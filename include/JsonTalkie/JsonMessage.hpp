@@ -1108,7 +1108,7 @@ public:
 
 	/** @brief Check if broadcast value field exists */ 
 	bool has_broadcast_value() const {
-		return _get_colon_position('b') > 0;
+		return _get_colon_position('m') > 0;
 	}
 
 

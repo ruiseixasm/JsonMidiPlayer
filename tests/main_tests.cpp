@@ -171,11 +171,24 @@ int test_json_message(int all) {
 		13, total_errors
 	);
 
-	
+
 	assert_result(
 		json_message_set == json_message_copy,
 		14, total_errors
 	);
+
+
+	assert_result(
+		json_message_set.set_message_value(MessageValue::TALKIE_MSG_TALK) && json_message_set.set_broadcast_value(BroadcastValue::TALKIE_BC_LOCAL),
+		15, total_errors
+	);
+
+
+	assert_result(
+		json_message_set != json_message_copy,
+		16, total_errors
+	);
+
 
 	std::cout << "]" << std::endl;
 

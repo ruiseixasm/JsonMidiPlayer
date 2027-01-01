@@ -936,7 +936,7 @@ public:
      */
 	bool _try_to_reconstruct() {
 		bool repeated_keys = false;
-		// All keys are a single char keys
+		// All but 'm' keys are a single char keys, 'm' keys are two digit char keys
 		_json_payload[0] = '{';
 		_json_payload[1] = '"';
 		_json_payload[3] = '"';

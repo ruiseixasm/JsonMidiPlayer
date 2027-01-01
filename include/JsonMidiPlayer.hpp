@@ -1082,18 +1082,7 @@ public:
 			// MTC Devices
 			for (const auto& device : mtc_devices) {
 
-				//
-				// Where the Device Port is connected/opened (Main reason for errors)
-				//
-				auto port_opening_start = std::chrono::steady_clock::now();
-
-				bool opened_port = device->openPort();	// If already opened it does nothing (NO repeated openings)
-
-				auto port_opening_finish = std::chrono::steady_clock::now();
-				auto port_processing_time = std::chrono::duration_cast<std::chrono::milliseconds>(port_opening_finish - port_opening_start);
-				play_reporting.ports_opening += port_processing_time.count();
-
-				if (opened_port) {	// No need to add pins for unopened Midi Ports
+				if (device->openPort()) {	// No need to add pins for unopened Midi Ports
 
 					// =========================================================================
 					// 1. SEND BIG MESSAGE ONLY ONCE (At tick zero, before the loop)

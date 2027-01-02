@@ -609,8 +609,10 @@ private:
 								toggle_on_pin->setToggleOffPin( &(talkiePins->back()) );
 
 							} else {
-								MessageType message_type = MessageType::TALKIE_MT_ON;
-								if (message == "set") {
+								MessageType message_type = MessageType::TALKIE_MT_PANIC;
+								if (message == "on") {
+									message_type = MessageType::TALKIE_MT_ON;
+								} else if (message == "set") {
 									message_type = MessageType::TALKIE_MT_SET;
 								}
 

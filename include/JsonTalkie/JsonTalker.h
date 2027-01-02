@@ -539,16 +539,16 @@ public:
 			
 			case MessageValue::TALKIE_MSG_TALK:
 				json_message.set_message_value(MessageValue::TALKIE_MSG_ECHO);
-				json_message.set_nth_value_string(0, _desc, TALKIE_MAX_LEN);
+				json_message.set_nth_string(0, _desc, TALKIE_MAX_LEN);
 				// In the end sends back the processed message (single message, one-to-one)
 				transmitToRepeater(json_message);
 				break;
 			
 			case MessageValue::TALKIE_MSG_CHANNEL:
 				json_message.set_message_value(MessageValue::TALKIE_MSG_ECHO);
-				if (!json_message.get_nth_value_number(0, &_channel)) {
+				if (!json_message.get_nth_number(0, &_channel)) {
 
-					json_message.set_nth_value_number(0, _channel);
+					json_message.set_nth_number(0, _channel);
 				}
 				// In the end sends back the processed message (single message, one-to-one)
 				transmitToRepeater(json_message);
@@ -578,9 +578,9 @@ public:
 						}
 						json_message.remove_action();
 						if (index_found_i < 255) {
-							json_message.set_nth_value_number(0, index_found_i);
-							json_message.set_nth_value_string(1, actions[index_found_i].name, TALKIE_NAME_LEN);
-							json_message.set_nth_value_string(2, actions[index_found_i].desc, TALKIE_MAX_LEN);
+							json_message.set_nth_number(0, index_found_i);
+							json_message.set_nth_string(1, actions[index_found_i].name, TALKIE_NAME_LEN);
+							json_message.set_nth_string(2, actions[index_found_i].desc, TALKIE_MAX_LEN);
 						} else {
 							json_message.set_roger_value(RogerValue::TALKIE_RGR_SAY_AGAIN);
 						}
@@ -589,9 +589,9 @@ public:
 						uint8_t total_actions = _actionsCount();	// This makes the access safe
 						for (uint8_t action_i = 0; action_i < total_actions; ++action_i) {
 							
-							json_message.set_nth_value_number(0, action_i);
-							json_message.set_nth_value_string(1, actions[action_i].name, TALKIE_NAME_LEN);
-							json_message.set_nth_value_string(2, actions[action_i].desc, TALKIE_MAX_LEN);
+							json_message.set_nth_number(0, action_i);
+							json_message.set_nth_string(1, actions[action_i].name, TALKIE_NAME_LEN);
+							json_message.set_nth_string(2, actions[action_i].desc, TALKIE_MAX_LEN);
 							transmitToRepeater(json_message);	// Many-to-One
 							json_message.remove_all_nth_values();	// Makes sure there is space for each new action
 						}
@@ -616,15 +616,15 @@ public:
 
 						case SystemValue::TALKIE_SYS_MANIFESTO:
 							if (_manifesto) {
-								json_message.set_nth_value_string(0, _manifesto_name());
-								json_message.set_nth_value_number(1, (uint32_t)getLinkType());
+								json_message.set_nth_string(0, _manifesto_name());
+								json_message.set_nth_number(1, (uint32_t)getLinkType());
 							} else {
 								json_message.set_roger_value(RogerValue::TALKIE_RGR_NO_JOY);
 							}
 							break;
 
 						case SystemValue::TALKIE_SYS_BOARD:
-							json_message.set_nth_value_string(0, _board_description());
+							json_message.set_nth_string(0, _board_description());
 							break;
 
 						case SystemValue::TALKIE_SYS_SOCKETS:
@@ -632,10 +632,10 @@ public:
 								uint8_t sockets_count = _socketsCount();
 								for (uint8_t socket_i = 0; socket_i < sockets_count; ++socket_i) {
 									const BroadcastSocket* socket = _getSocket(socket_i);	// Safe sockets_count already
-									json_message.set_nth_value_number(0, socket_i);
-									json_message.set_nth_value_string(1, socket->class_description());
+									json_message.set_nth_number(0, socket_i);
+									json_message.set_nth_string(1, socket->class_description());
 									uint32_t link_pair = (uint32_t)socket->getLinkType() * 10 + (uint32_t)socket->isBridged();
-									json_message.set_nth_value_number(2, link_pair);
+									json_message.set_nth_number(2, link_pair);
 									transmitToRepeater(json_message);	// Many-to-One
 								}
 								if (!sockets_count) {
@@ -649,10 +649,10 @@ public:
 						case SystemValue::TALKIE_SYS_MUTE:
 							{
 								uint8_t mute_value_level = 0;
-								if (json_message.get_nth_value_number(0, &mute_value_level)) {
+								if (json_message.get_nth_number(0, &mute_value_level)) {
 									_mute_value = (MuteValue)mute_value_level;
 								} else {
-									json_message.set_nth_value_number(0, (uint32_t)_mute_value);
+									json_message.set_nth_number(0, (uint32_t)_mute_value);
 								}
 							}
 							break;
@@ -660,14 +660,14 @@ public:
 						case SystemValue::TALKIE_SYS_DELAY:
 							{
 								uint8_t socket_index;
-								if (json_message.get_nth_value_number(0, &socket_index)) {
+								if (json_message.get_nth_number(0, &socket_index)) {
 									BroadcastSocket* socket = _getSocket(socket_index);
 									if (socket) {
 										uint8_t max_delay_ms;
-										if (json_message.get_nth_value_number(1, &max_delay_ms)) {
+										if (json_message.get_nth_number(1, &max_delay_ms)) {
 											socket->set_max_delay(max_delay_ms);
 										} else {
-											json_message.set_nth_value_number(1, socket->get_max_delay());
+											json_message.set_nth_number(1, socket->get_max_delay());
 										}
 									} else {
 										json_message.set_roger_value(RogerValue::TALKIE_RGR_NO_JOY);
@@ -676,8 +676,8 @@ public:
 									uint8_t sockets_count = _socketsCount();
 									for (uint8_t socket_i = 0; socket_i < sockets_count; ++socket_i) {
 										const BroadcastSocket* socket = _getSocket(socket_i);	// Safe sockets_count already
-										json_message.set_nth_value_number(0, socket_i);
-										json_message.set_nth_value_number(1, socket->get_max_delay());
+										json_message.set_nth_number(0, socket_i);
+										json_message.set_nth_number(1, socket->get_max_delay());
 										transmitToRepeater(json_message);	// Many-to-One
 									}
 									if (!sockets_count) {
@@ -694,13 +694,13 @@ public:
 								uint8_t sockets_count = _socketsCount();
 								for (uint8_t socket_i = 0; socket_i < sockets_count; ++socket_i) {
 									
-									json_message.set_nth_value_number(0, socket_i);
+									json_message.set_nth_number(0, socket_i);
 									const BroadcastSocket* socket = _getSocket(socket_i);	// Safe sockets_count already
 									// {"m":7,"s":6,"b":1,"i":12345,"f":"","t":"","0":255,"1":12345,"2":12345,"3":12345,"4":12345,"c":12345} <-- 128 - (101 + 2*10) = 7 (>= 0 OK!)
-									json_message.set_nth_value_number(1, socket->get_lost_count());
-									json_message.set_nth_value_number(2, socket->get_recoveries_count());
-									json_message.set_nth_value_number(3, socket->get_drops_count());
-									json_message.set_nth_value_number(4, socket->get_fails_count());
+									json_message.set_nth_number(1, socket->get_lost_count());
+									json_message.set_nth_number(2, socket->get_recoveries_count());
+									json_message.set_nth_number(3, socket->get_drops_count());
+									json_message.set_nth_number(4, socket->get_fails_count());
 					
 									transmitToRepeater(json_message);	// Many-to-One
 								}
@@ -725,10 +725,10 @@ public:
 									const uint32_t total_calls =
 										(uint32_t)_count_rogers + (uint32_t)_count_negatives + (uint32_t)_count_says_again;
 
-									json_message.set_nth_value_number(0, total_calls);
-									json_message.set_nth_value_number(1, _count_rogers);
-									json_message.set_nth_value_number(2, _count_negatives);
-									json_message.set_nth_value_number(3, _count_says_again);
+									json_message.set_nth_number(0, total_calls);
+									json_message.set_nth_number(1, _count_rogers);
+									json_message.set_nth_number(2, _count_negatives);
+									json_message.set_nth_number(3, _count_says_again);
 
 								} else {
 									json_message.set_roger_value(RogerValue::TALKIE_RGR_NO_JOY);

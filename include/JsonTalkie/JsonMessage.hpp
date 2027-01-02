@@ -1626,7 +1626,7 @@ public:
      * @param nth Index 0-9
      * @return ValueType enum, or TALKIE_VT_VOID if invalid index
      */
-	ValueType get_nth_value_type(uint8_t nth) {
+	ValueType get_nth_type(uint8_t nth) {
 		if (nth < 10) {
 			return _get_value_type('0' + nth);
 		}
@@ -1641,7 +1641,7 @@ public:
      * @param size The size of TALKIE_MAX_LEN or more
      * @return false if nth string non existent
      */
-	bool get_nth_value_string(uint8_t nth, char* value_string, size_t size = TALKIE_MAX_LEN) const {
+	bool get_nth_string(uint8_t nth, char* value_string, size_t size = TALKIE_MAX_LEN) const {
         if (_get_value_string('0' + nth, value_string, size)) {
             return true;
         }
@@ -1654,7 +1654,7 @@ public:
      * @param nth Index 0-9
      * @return Numeric value, or 0 if not number/invalid
      */
-	uint32_t get_nth_value_number(uint8_t nth) const {
+	uint32_t get_nth_number(uint8_t nth) const {
 		if (nth < 10) {
 			return _get_value_number('0' + nth);
 		}
@@ -1668,7 +1668,7 @@ public:
      * @param number Pointer to a 32 bits number to get
      * @return false if no valid number was found
      */
-	bool get_nth_value_number(uint8_t nth, uint32_t* number) const {
+	bool get_nth_number(uint8_t nth, uint32_t* number) const {
 		if (nth < 10) {
 			return _get_value_number('0' + nth, number);
 		}
@@ -1682,7 +1682,7 @@ public:
      * @param number Pointer to a 16 bits number to get
      * @return false if no valid number was found
      */
-	bool get_nth_value_number(uint8_t nth, uint16_t* number) const {
+	bool get_nth_number(uint8_t nth, uint16_t* number) const {
 		if (nth < 10) {
 			uint32_t json_number;
 			if (_get_value_number('0' + nth, &json_number) && json_number <= 0xFFFF) {
@@ -1700,7 +1700,7 @@ public:
      * @param number Pointer to a 8 bits number to get
      * @return false if no valid number was found
      */
-	bool get_nth_value_number(uint8_t nth, uint8_t* number) const {
+	bool get_nth_number(uint8_t nth, uint8_t* number) const {
 		if (nth < 10) {
 			uint32_t json_number;
 			if (_get_value_number('0' + nth, &json_number) && json_number <= 0xFF) {
@@ -1717,7 +1717,7 @@ public:
      * @param nth Index 0-9
      * @return Boolean value, or false if not number/invalid
      */
-	bool get_nth_value_boolean(uint8_t nth) const {
+	bool get_nth_boolean(uint8_t nth) const {
 		if (nth < 10) {
 			return _get_value_number('0' + nth) != 0;
 		}
@@ -1731,7 +1731,7 @@ public:
      * @param bool_number Pointer to a bool to get
      * @return false if no valid boolean was found
      */
-	bool get_nth_value_boolean(uint8_t nth, bool* boolean) const {
+	bool get_nth_boolean(uint8_t nth, bool* boolean) const {
 		if (nth < 10) {
 			uint32_t json_number;
 			if (_get_value_number('0' + nth, &json_number) && json_number <= 1) {
@@ -2078,7 +2078,7 @@ public:
      * @param number Numeric value
      * @return true if successful
      */
-	bool set_nth_value_number(uint8_t nth, uint32_t number) {
+	bool set_nth_number(uint8_t nth, uint32_t number) {
 		if (nth < 10) {
 			return _set_value_number('0' + nth, number);
 		}
@@ -2098,7 +2098,7 @@ public:
 	 * 
 	 * @note a string can't be bigger than TALKIE_MAX_LEN
      */
-	bool set_nth_value_string(uint8_t nth, const char* in_string, size_t size = TALKIE_MAX_LEN) {
+	bool set_nth_string(uint8_t nth, const char* in_string, size_t size = TALKIE_MAX_LEN) {
 		if (nth < 10) {
 			return _set_value_string('0' + nth, in_string, size);
 		}

@@ -924,19 +924,6 @@ private:
 	}
 
 
-	void openMidiPorts(std::list<MidiPin>& midiPins) {
-
-		for (auto pin_it = midiPins.begin(); pin_it != midiPins.end(); ++pin_it) {
-			
-			// Auxiliary variables
-			MidiPin &pluck_pin = *pin_it;	// Just an handy conversion
-			MidiDevice* pluck_device = pluck_pin.getDevice();
-
-			pluck_device->openPort();	// If already opened it does nothing (NO repeated openings)
-		}
-	}
-
-
 public:
 
 	void preparePins(bool verbose) {

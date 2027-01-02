@@ -208,8 +208,8 @@ protected:
 			error_message.set_message_value(MessageValue::TALKIE_MSG_ERROR);
 			// By default, the ERROR message is a CHECKSUM error, so, no need to set it
 
-			BroadcastValue broadcast_value = BroadcastValue::TALKIE_BC_NONE;
-			json_message.get_broadcast_value(&broadcast_value);	// Does a value ad boundaries checking
+			BroadcastValue broadcast_value = BroadcastValue::TALKIE_BC_REMOTE;	// By default assuming the least reliable connection
+			json_message._try_read_broadcast_value(&broadcast_value);	// Does a value ad boundaries checking
 
 			// Only records a new corrupted message if no one else is still being recovered
 			if (!_corrupted_message.active) {
@@ -525,7 +525,7 @@ protected:
 						Serial.println(remote_delay);
 						#endif
 						
-						JsonMessage error_message(MessageValue::TALKIE_MSG_ERROR, json_message.get_broadcast_value());
+						JsonMessage error_message(json_message.get_broadcast_value(), MessageValue::TALKIE_MSG_ERROR);
 						error_message.set_error_value(ErrorValue::TALKIE_ERR_DELAY);
 						char from_name[TALKIE_NAME_LEN];
 						json_message.get_to_name(from_name, TALKIE_NAME_LEN);

@@ -747,7 +747,7 @@ private:
 			MidiDevice* pluck_device = pluck_pin.getDevice();
 
 			// Starts by removing any pin WITHOUT a Pluck Device (Safe Code)
-			if (pluck_device == nullptr) {
+			if (pluck_device == nullptr || !pluck_device->openPort()) {
 				pin_it = midiPins.erase(pin_it);
 				++(play_reporting.total_redundant);
 				++(play_reporting.total_unconnected);
@@ -959,12 +959,9 @@ public:
 			for (auto& single_midi_device : existing_midi_devices) {
 				single_midi_device.clearLastPins();
 			}
-
-			openMidiPorts(prerollMidiPins);
 		}
 
 		sanitizeMidiPins(clockedMidiPins);
-		openMidiPorts(clockedMidiPins);
 
 		if (!prerollTalkiePins.empty()) {
 

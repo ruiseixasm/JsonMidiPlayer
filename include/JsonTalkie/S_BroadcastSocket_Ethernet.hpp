@@ -53,7 +53,7 @@
 #endif
 
 
-class EthernetSocket {
+class EthernetSocket : public BroadcastSocket {
 protected:
 
     SocketHandle _socket = INVALID_SOCKET_HANDLE;

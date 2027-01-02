@@ -255,7 +255,7 @@ public:
 					payloads_match = false;
 				}
 				const char final_payload2[] = "{\"m\":7,\"b\":0,\"i\":13825,\"t\":\"Talker-7a\"}";
-				test_json_message.remove_nth_value(0);
+				test_json_message.remove_nth(0);
 				if (!test_json_message.compare_buffer(final_payload2, sizeof(final_payload2) - 1)) {
 					if (payloads_match) {	// has to be at 0
 						json_message.set_nth_value_string(0, "Failed match 2");

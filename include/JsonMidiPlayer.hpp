@@ -903,7 +903,7 @@ private:
         #endif
 
 		// remove redundant pins
-		for (auto pin_it = talkiePins.begin(); pin_it != talkiePins.end(); ++pin_it) {
+		for (auto pin_it = talkiePins.begin(); pin_it != talkiePins.end(); ) {
 
 			// Auxiliary variables
 			TalkiePin &pluck_pin = *pin_it;	// Just an handy conversion
@@ -916,6 +916,7 @@ private:
 				++(play_reporting.total_unconnected);
 				continue;	// Applies to the `for` loop (`switch` has no `continue`)
 			}
+			++pin_it; // Only increment if no removal
 		}
 		
         #ifdef DEBUGGING
